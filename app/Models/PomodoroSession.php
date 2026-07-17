@@ -11,7 +11,7 @@ class PomodoroSession extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'task_id', 'type', 'duration_seconds', 'completed', 'started_at', 'ended_at',
+        'user_id', 'task_id', 'reading_item_id', 'type', 'duration_seconds', 'completed', 'started_at', 'ended_at',
     ];
 
     protected function casts(): array
@@ -31,5 +31,10 @@ class PomodoroSession extends Model
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
+    }
+
+    public function readingItem(): BelongsTo
+    {
+        return $this->belongsTo(ReadingItem::class);
     }
 }

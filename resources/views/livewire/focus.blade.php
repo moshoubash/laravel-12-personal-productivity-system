@@ -2,6 +2,7 @@
 
 use App\Models\PomodoroSession;
 use App\Models\FocusStreak;
+use App\Models\ReadingItem;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -12,10 +13,19 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     public int $breakMinutes = 5;
     public int $longBreakMinutes = 15;
     public ?int $taskId = null;
+    public ?int $readingItemId = null;
 
     public function tasks()
     {
         return auth()->user()->tasks()->whereNull('parent_id')->where('is_done', false)->orderBy('priority')->get();
+    }
+
+    public function readingItems()
+    {
+        return ReadingItem::where('user_id', auth()->id())
+            ->where('is_saved', true)
+            ->orderByDesc('created_at')
+            ->get();
     }
 
     public function todayStats(): array
@@ -39,6 +49,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
         PomodoroSession::create([
             'user_id' => auth()->id(),
             'task_id' => $this->taskId,
+            'reading_item_id' => $this->readingItemId,
             'type' => $type,
             'duration_seconds' => $duration,
             'started_at' => now(),
@@ -60,6 +71,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     {
         return [
             'tasks' => $this->tasks(),
+            'readingItems' => $this->readingItems(),
             'stats' => $this->todayStats(),
         ];
     }
@@ -156,15 +168,28 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             </button>
         </div>
 
-        @if ($tasks->count())
-            <div class="mx-auto mt-5 max-w-xs" x-show="!fullscreen">
-                <label class="mb-1 block text-xs font-medium text-midnight-900/50 dark:text-cream/50">Focusing on</label>
-                <select wire:model="taskId" class="input py-2 text-sm">
-                    <option value="">No task</option>
-                    @foreach ($tasks as $t)<option value="{{ $t->id }}">{{ $t->title }}</option>@endforeach
-                </select>
-            </div>
-        @endif
+        <div class="mx-auto mt-5 max-w-xs space-y-3" x-show="!fullscreen">
+            @if ($tasks->count())
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-midnight-900/50 dark:text-cream/50">Focusing on a task</label>
+                    <select wire:model="taskId" class="input py-2 text-sm">
+                        <option value="">No task</option>
+                        @foreach ($tasks as $t)<option value="{{ $t->id }}">{{ $t->title }}</option>@endforeach
+                    </select>
+                </div>
+            @endif
+            @if ($readingItems->count())
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-midnight-900/50 dark:text-cream/50">Reading</label>
+                    <select wire:model="readingItemId" class="input py-2 text-sm">
+                        <option value="">Nothing</option>
+                        @foreach ($readingItems as $ri)
+                            <option value="{{ $ri->id }}">{{ $ri->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Session sequence -->
@@ -334,12 +359,20 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                     </div>
                 </div>
 
-                @if ($tasks->count())
-                    <p class="mt-6 text-sm text-cream/50" x-show="!focusOnly" wire:ignore>
-                        @php $firstTask = $tasks->first(); @endphp
-                        Focusing on: <span class="font-semibold text-cream">{{ $firstTask->title }}</span>
-                    </p>
-                @endif
+                <div class="mt-6 space-y-1 text-center text-sm" x-show="!focusOnly">
+                    @if ($tasks->count() || $readingItems->count())
+                        @php
+                            $selectedTask = $tasks->firstWhere('id', $taskId);
+                            $selectedReading = $readingItems->firstWhere('id', $readingItemId);
+                        @endphp
+                        @if ($selectedTask)
+                            <p class="text-cream/50">Focusing on task: <span class="font-semibold text-cream">{{ $selectedTask->title }}</span></p>
+                        @endif
+                        @if ($selectedReading)
+                            <p class="text-cream/50">Reading: <span class="font-semibold text-cream">{{ $selectedReading->title }}</span></p>
+                        @endif
+                    @endif
+                </div>
             </div>
         </div>
     </template>
