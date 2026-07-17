@@ -85,4 +85,17 @@ class LifeOsInteractionsTest extends TestCase
         $this->assertDatabaseHas('conversations', ['user_id' => $this->user->id]);
         $this->assertDatabaseHas('messages', ['role' => 'assistant', 'content' => 'Hi']);
     }
+
+    public function test_reorder_updates_sort_order(): void
+    {
+        $a = $this->user->tasks()->create(['title' => 'A', 'sort_order' => 0]);
+        $b = $this->user->tasks()->create(['title' => 'B', 'sort_order' => 1]);
+
+        Livewire::actingAs($this->user)
+            ->test('home')
+            ->call('reorderTasks', [$b->id, $a->id]);
+
+        $this->assertEquals(0, $b->fresh()->sort_order);
+        $this->assertEquals(1, $a->fresh()->sort_order);
+    }
 }
