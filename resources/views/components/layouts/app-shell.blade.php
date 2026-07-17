@@ -101,15 +101,36 @@
             </template>
         </nav>
 
-        <div class="mt-auto flex items-center gap-2 px-2 text-sm text-midnight-900/50 dark:text-cream/40">
-            <button @click="themeToggle()" class="grid h-9 w-9 place-items-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10" aria-label="Toggle theme">
-                <svg x-show="!document.documentElement.classList.contains('dark')" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                <svg x-show="document.documentElement.classList.contains('dark')" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            </button>
-            <span x-text="document.documentElement.classList.contains('dark') ? 'Dark' : 'Light'"></span>
+        <div class="mt-auto flex items-center justify-between px-2 text-sm text-midnight-900/50 dark:text-cream/40">
+            <div class="flex items-center gap-2">
+                <button @click="themeToggle()" class="grid h-9 w-9 place-items-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10" aria-label="Toggle theme">
+                    <svg x-show="!document.documentElement.classList.contains('dark')" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg x-show="document.documentElement.classList.contains('dark')" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <span x-text="document.documentElement.classList.contains('dark') ? 'Dark' : 'Light'"></span>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button class="grid h-9 w-9 place-items-center rounded-xl text-midnight-500 hover:bg-black/5 dark:text-cream/40 dark:hover:bg-white/10" aria-label="Logout">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </form>
         </div>
     </aside>
 
     <!-- Desktop content offset -->
+
+    <!-- Ambient sound mini player -->
+    <div x-data x-show="$store.ambientSound.sound" x-cloak x-transition class="fixed inset-x-0 bottom-[70px] z-30 flex justify-center lg:bottom-6">
+        <div class="flex items-center gap-3 rounded-2xl bg-midnight-900/90 px-5 py-3 shadow-2xl backdrop-blur-xl dark:bg-midnight-800/90">
+            <button @click="$store.ambientSound.stop()" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-cream hover:bg-white/20" aria-label="Stop ambient sound">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            </button>
+            <span class="flex items-center gap-2 text-sm font-medium text-cream/80">
+                <span class="inline-block h-2 w-2 rounded-full bg-violet animate-pulse"></span>
+                <span x-text="$store.ambientSound.labels[$store.ambientSound.sound] || $store.ambientSound.sound"></span>
+            </span>
+        </div>
+    </div>
 </div>
 @endsection

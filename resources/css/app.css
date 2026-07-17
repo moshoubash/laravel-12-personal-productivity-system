@@ -46,9 +46,10 @@
     }
 
     /* Larger default tap targets on mobile */
-    button,
+    button:not([disabled]),
     a {
         @apply touch-manipulation;
+        cursor: pointer;
     }
 
     :focus-visible {

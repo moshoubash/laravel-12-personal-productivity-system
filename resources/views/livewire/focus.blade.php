@@ -164,14 +164,17 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     <div class="card mb-5 p-4">
         <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Ambient sound</h2>
         <div class="grid grid-cols-3 gap-2">
-            <template x-for="s in [{id:'rain',icon:'🌧️',label:'Rain'},{id:'coffee_shop',icon:'☕️',label:'Coffee shop'},{id:'lofi',icon:'🎵',label:'Lo-fi'}]" :key="s.id">
+            <template x-for="s in (showAll ? sounds : sounds.slice(0, 3))" :key="s.id">
                 <button @click="toggleSound(s.id)" class="flex flex-col items-center gap-1 rounded-xl p-3 transition"
-                        :class="sound === s.id ? 'bg-violet/15 text-violet' : 'bg-black/5 text-midnight-900/50 dark:bg-white/5 dark:text-cream/50'">
+                        :class="$store.ambientSound.sound === s.id ? 'bg-violet/15 text-violet' : 'bg-black/5 text-midnight-900/50 dark:bg-white/5 dark:text-cream/50'">
                     <span class="text-2xl" x-text="s.icon"></span>
                     <span class="text-xs font-semibold" x-text="s.label"></span>
                 </button>
             </template>
         </div>
+        <button x-show="sounds.length > 3" @click="showAll = !showAll" class="btn-soft mt-2 w-full text-sm">
+            <span x-text="showAll ? 'Show less' : 'Show all (' + (sounds.length - 3) + ' more)'"></span>
+        </button>
         <button @click="openFullscreen(current, true)" class="btn-soft mt-3 w-full">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
             Distraction-free focus mode
@@ -222,9 +225,9 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 </button>
             </div>
 
-            <div class="mt-8 flex items-center gap-3">
-                <template x-for="s in [{id:'rain',icon:'🌧️'},{id:'coffee_shop',icon:'☕️'},{id:'lofi',icon:'🎵'}]" :key="s.id">
-                    <button @click="toggleSound(s.id)" class="grid h-12 w-12 place-items-center rounded-full text-xl transition" :class="sound === s.id ? 'bg-violet/30' : 'bg-white/10 hover:bg-white/20'" x-text="s.icon"></button>
+            <div class="mt-8 flex max-w-xl flex-wrap items-center justify-center gap-3">
+                <template x-for="s in [{id:'rain',icon:'🌧️',label:'Rain'},{id:'coffee_shop',icon:'☕️',label:'Coffee shop'},{id:'lofi',icon:'🎵',label:'Lo-fi'},{id:'arcade',icon:'🕹️',label:'Arcade'},{id:'convention',icon:'🏛️',label:'Convention'},{id:'crickets',icon:'🦗',label:'Crickets'},{id:'bonfire',icon:'🔥',label:'Bonfire'},{id:'factory',icon:'🏭',label:'Factory'},{id:'barn',icon:'🐔',label:'Barn'},{id:'jungle_day',icon:'🌴',label:'Jungle'},{id:'jungle_night',icon:'🌙',label:'Jungle night'},{id:'jungle_rapids',icon:'🌊',label:'Rapids'},{id:'kids_playing',icon:'👶',label:'Kids'},{id:'kids_night',icon:'🌃',label:'Kids night'},{id:'lake_wind',icon:'🌬️',label:'Lake wind'},{id:'laundromat',icon:'🧺',label:'Laundromat'},{id:'highway',icon:'🛣️',label:'Highway'},{id:'dog_barking',icon:'🐕',label:'Dog'},{id:'farm',icon:'🚜',label:'Farm'},{id:'farm_traffic',icon:'🚜',label:'Farm traffic'},{id:'dog_outdoor',icon:'🐕',label:'Dog outdoor'},{id:'whirr',icon:'🌀',label:'Whirr'},{id:'retail',icon:'🛒',label:'Retail'},{id:'outdoor_gathering',icon:'🧑‍🤝‍🧑',label:'Gathering'},{id:'marketplace',icon:'🏪',label:'Marketplace'},{id:'spring_forest',icon:'🌲',label:'Forest'},{id:'subway',icon:'🚇',label:'Subway'},{id:'beach_parking',icon:'🏖️',label:'Beach'},{id:'swoosh',icon:'💨',label:'Swoosh'},{id:'truck_beeping',icon:'🚛',label:'Truck'},{id:'warm_afternoon',icon:'☀️',label:'Afternoon'},{id:'warm_evening',icon:'🌅',label:'Evening'},{id:'outdoor_event',icon:'🎪',label:'Event'}]" :key="s.id">
+                    <button @click="toggleSound(s.id)" :title="s.label" class="grid h-12 w-12 place-items-center rounded-full text-xl transition" :class="$store.ambientSound.sound === s.id ? 'bg-violet/30' : 'bg-white/10 hover:bg-white/20'" x-text="s.icon"></button>
                 </template>
             </div>
 
@@ -250,8 +253,20 @@ function pomodoro() {
         timer: null,
         fullscreen: false,
         focusOnly: false,
-        sound: null,
-        audio: null,
+        showAll: false,
+        sounds: [
+            {id:'rain',icon:'🌧️',label:'Rain'},{id:'coffee_shop',icon:'☕️',label:'Coffee shop'},{id:'lofi',icon:'🎵',label:'Lo-fi'},
+            {id:'arcade',icon:'🕹️',label:'Arcade'},{id:'convention',icon:'🏛️',label:'Convention'},{id:'crickets',icon:'🦗',label:'Crickets'},
+            {id:'bonfire',icon:'🔥',label:'Bonfire'},{id:'factory',icon:'🏭',label:'Factory'},{id:'barn',icon:'🐔',label:'Barn'},
+            {id:'jungle_day',icon:'🌴',label:'Jungle'},{id:'jungle_night',icon:'🌙',label:'Jungle night'},{id:'jungle_rapids',icon:'🌊',label:'Rapids'},
+            {id:'kids_playing',icon:'👶',label:'Kids'},{id:'kids_night',icon:'🌃',label:'Kids night'},{id:'lake_wind',icon:'🌬️',label:'Lake wind'},
+            {id:'laundromat',icon:'🧺',label:'Laundromat'},{id:'highway',icon:'🛣️',label:'Highway'},{id:'dog_barking',icon:'🐕',label:'Dog'},
+            {id:'farm',icon:'🚜',label:'Farm'},{id:'farm_traffic',icon:'🚜',label:'Farm traffic'},{id:'dog_outdoor',icon:'🐕',label:'Dog outdoor'},
+            {id:'whirr',icon:'🌀',label:'Whirr'},{id:'retail',icon:'🛒',label:'Retail'},{id:'outdoor_gathering',icon:'🧑‍🤝‍🧑',label:'Gathering'},
+            {id:'marketplace',icon:'🏪',label:'Marketplace'},{id:'spring_forest',icon:'🌲',label:'Forest'},{id:'subway',icon:'🚇',label:'Subway'},
+            {id:'beach_parking',icon:'🏖️',label:'Beach'},{id:'swoosh',icon:'💨',label:'Swoosh'},{id:'truck_beeping',icon:'🚛',label:'Truck'},
+            {id:'warm_afternoon',icon:'☀️',label:'Afternoon'},{id:'warm_evening',icon:'🌅',label:'Evening'},{id:'outdoor_event',icon:'🎪',label:'Event'},
+        ],
         durations: {
             focus: {{ $focusMinutes * 60 }},
             short: {{ $breakMinutes * 60 }},
@@ -295,7 +310,7 @@ function pomodoro() {
         finish() {
             this.pause();
             @this.completeSession(this.current, this.total);
-            if (this.sound) this.toggleSound(this.sound);
+            Alpine.store('ambientSound').stop();
             this.progress = 100;
             if (this.current === 'focus') {
                 this.current = 'short';
@@ -320,25 +335,7 @@ function pomodoro() {
             this.fullscreen = false;
         },
         toggleSound(id) {
-            if (this.sound === id) {
-                this.sound = null;
-                if (this.audio) { this.audio.pause(); this.audio = null; }
-                return;
-            }
-            this.sound = id;
-            this.playSound(id);
-        },
-        playSound(id) {
-            const urls = {
-                rain: 'https://actions.google.com/sounds/v1/weather/rain_on_roof.ogg',
-                coffee_shop: 'https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg',
-                lofi: 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
-            };
-            if (this.audio) this.audio.pause();
-            this.audio = new Audio(urls[id]);
-            this.audio.loop = true;
-            this.audio.volume = 0.4;
-            this.audio.play().catch(() => {});
+            Alpine.store('ambientSound').toggleSound(id);
         },
     }
 }

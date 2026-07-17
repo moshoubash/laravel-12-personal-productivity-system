@@ -64,11 +64,11 @@ new class extends Component
 
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-lg font-bold text-midnight-900 dark:text-cream">
             {{ __('Profile Information') }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-midnight-900/50 dark:text-cream/50">
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
@@ -87,16 +87,16 @@ new class extends Component
 
             @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
                 <div>
-                    <p class="text-sm mt-2 text-gray-800">
+                    <p class="mt-2 text-sm text-midnight-900/70 dark:text-cream/70">
                         {{ __('Your email address is unverified.') }}
 
-                        <button wire:click.prevent="sendVerification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <button wire:click.prevent="sendVerification" class="underline text-sm text-violet hover:text-violet-dark rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet/30">
                             {{ __('Click here to re-send the verification email.') }}
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
+                        <p class="mt-2 font-medium text-sm text-teal">
                             {{ __('A new verification link has been sent to your email address.') }}
                         </p>
                     @endif
@@ -107,9 +107,14 @@ new class extends Component
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
-            <x-action-message class="me-3" on="profile-updated">
+            <div x-data="{ shown: false, timeout: null }"
+                 x-init="@this.on('profile-updated', () => { clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000); })"
+                 x-show.transition.out.opacity.duration.1500ms="shown"
+                 x-transition:leave.opacity.duration.1500ms
+                 style="display: none;"
+                 class="text-sm text-teal font-medium">
                 {{ __('Saved.') }}
-            </x-action-message>
+            </div>
         </div>
     </form>
 </section>
