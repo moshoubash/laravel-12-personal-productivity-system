@@ -8,6 +8,7 @@ Route::view('/', 'welcome');
 Route::middleware(['auth', 'verified'])->group(function () {
     Volt::route('/home', 'home')->name('home');
     Volt::route('/life', 'life')->name('life');
+    Volt::route('/focus', 'focus')->name('focus');
 });
 
 Route::view('profile', 'profile')
