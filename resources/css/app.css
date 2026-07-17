@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+/* Enable class-based dark mode (toggled by Alpine on <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    /* Brand palette */
+    --color-violet: #7c3aed;
+    --color-violet-light: #a78bfa;
+    --color-teal: #14b8a6;
+    --color-amber: #f59e0b;
+
+    /* Midnight / indigo surface scale */
+    --color-midnight-950: #0a0a1a;
+    --color-midnight-900: #0f1024;
+    --color-midnight-850: #14162e;
+    --color-midnight-800: #1a1c3a;
+    --color-midnight-700: #262a52;
+    --color-midnight-600: #353a6e;
+
+    /* Warm off-white (light mode) */
+    --color-cream: #faf9f6;
+    --color-cream-100: #f1efea;
+    --color-cream-200: #e6e3dc;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-xl: 1rem;
+    --radius-2xl: 1.5rem;
+    --radius-3xl: 2rem;
+}
+
+/* ---- Base ---- */
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-cream text-midnight-900 antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    .dark body {
+        @apply bg-midnight-950 text-cream;
+    }
+
+    /* Larger default tap targets on mobile */
+    button,
+    a {
+        @apply touch-manipulation;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-violet;
+    }
+}
+
+/* ---- Components (v4 utilities) ---- */
+@utility card {
+    @apply rounded-2xl bg-white/80 shadow-sm ring-1 ring-black/5 backdrop-blur;
+    @variant dark {
+        @apply bg-midnight-850/80 shadow-none ring-1 ring-white/10;
+    }
+}
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
+}
+@utility btn-primary {
+    @apply btn bg-violet text-white shadow-lg shadow-violet/30 hover:bg-violet-light;
+}
+@utility btn-ghost {
+    @apply btn bg-transparent text-midnight-700 hover:bg-black/5;
+    @variant dark {
+        @apply text-cream/80 hover:bg-white/10;
+    }
+}
+@utility btn-soft {
+    @apply btn bg-violet/10 text-violet hover:bg-violet/20;
+    @variant dark {
+        @apply bg-violet/20 text-violet-light;
+    }
+}
+@utility input {
+    @apply w-full rounded-xl border-0 bg-cream-100 px-4 py-3 text-base text-midnight-900 ring-1 ring-inset ring-black/10 placeholder:text-midnight-900/40 focus:ring-2 focus:ring-violet;
+    @variant dark {
+        @apply bg-midnight-800 text-cream ring-white/10 placeholder:text-cream/30 focus:ring-violet-light;
+    }
+}
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+}
+@utility nav-pill {
+    @apply flex flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-xs font-semibold transition;
+}
+
+/* ---- Utilities ---- */
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .safe-bottom {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* Alpine transitions */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Livewire sortable drag helpers */
+.sortable-ghost {
+    @apply opacity-40;
+}
+
+.sortable-drag {
+    @apply rotate-1 scale-[1.02] shadow-2xl;
+}
+
+/* Markdown content (AI chat / recommendations) */
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+    @apply font-bold mt-4 mb-2;
+}
+.prose-chat p {
+    @apply my-2 leading-relaxed;
+}
+.prose-chat ul {
+    @apply my-2 list-disc pl-5 space-y-1;
+}
+.prose-chat ol {
+    @apply my-2 list-decimal pl-5 space-y-1;
+}
+.prose-chat a {
+    @apply text-violet underline;
+}
+.prose-chat code:not(pre code) {
+    @apply rounded bg-black/10 px-1.5 py-0.5 text-sm;
+}
+.dark .prose-chat code:not(pre code) {
+    @apply bg-white/10;
+}
+.prose-chat pre {
+    @apply my-3 overflow-x-auto rounded-xl bg-midnight-950 p-4 text-sm text-cream;
+}
+.prose-chat blockquote {
+    @apply my-2 border-l-4 border-violet/50 pl-3 italic text-midnight-700/80;
+}
+.dark .prose-chat blockquote {
+    @apply text-cream/70;
+}
+
+/* Animations */
+@keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-pop {
+    animation: pop-in 0.25s ease-out both;
+}
+
+@keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+}
