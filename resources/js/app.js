@@ -16,7 +16,7 @@ document.addEventListener('alpine:init', () => {
                     .filter((c) => c.dataset.sortableId)
                     .map((c) => c.dataset.sortableId);
                 if (expression) {
-                    Alpine.evaluate(el, expression)(ids);
+                    Alpine.$data(el)[expression](ids);
                 }
             },
         });

@@ -128,9 +128,16 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             </div>
         </div>
 
+        <div class="mt-4 flex items-center justify-center gap-1.5" x-show="useSequence && sequence.length > 1">
+            <template x-for="(step, i) in sequence" :key="i">
+                <span class="h-2 rounded-full transition-all"
+                      :class="i === sequenceIndex ? 'w-5 bg-violet' : 'w-2 bg-black/15 dark:bg-white/15'"></span>
+            </template>
+        </div>
+
         <div class="mt-6 flex items-center justify-center gap-3">
             <template x-if="!running">
-                <button @click="start()" class="btn-primary px-8">
+                <button @click="start(); if (!fullscreen) openFullscreen(current)" class="btn-primary px-8">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     Start
                 </button>
@@ -158,6 +165,62 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 </select>
             </div>
         @endif
+    </div>
+
+    <!-- Session sequence -->
+    <div class="card mb-5 p-4">
+        <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Session sequence</h2>
+            <label class="relative inline-flex cursor-pointer items-center">
+                <input type="checkbox" x-model="useSequence" @change="saveSequence(); reset()" class="peer sr-only">
+                <div class="h-5 w-9 rounded-full bg-black/10 after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:bg-violet peer-checked:after:translate-x-full dark:bg-white/10"></div>
+            </label>
+        </div>
+        <template x-if="useSequence">
+            <div>
+                <div class="mb-2 space-y-1.5">
+                    <template x-for="(step, i) in sequence" :key="i">
+                        <div class="flex items-center gap-2 rounded-xl bg-black/5 p-2 dark:bg-white/5">
+                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm"
+                                  :class="step.type === 'focus' ? 'bg-violet/20 text-violet' : step.type === 'short' ? 'bg-teal/20 text-teal' : 'bg-amber/20 text-amber'"
+                                  x-text="step.type === 'focus' ? '🧘' : step.type === 'short' ? '☕' : '🎉'"></span>
+                            <select x-model="sequence[i].type" @change="saveSequence(); reset()" class="input w-auto py-1.5 text-xs">
+                                <option value="focus">Focus</option>
+                                <option value="short">Short break</option>
+                                <option value="long">Long break</option>
+                            </select>
+                            <select x-model="sequence[i].duration" @change="saveSequence(); reset()" class="input w-auto py-1.5 text-xs">
+                                <template x-for="m in [5,10,15,20,25,30,35,40,45,50,55,60]" :key="m">
+                                    <option :value="m * 60" x-text="m + ' min'"></option>
+                                </template>
+                            </select>
+                            <div class="ml-auto flex gap-1">
+                                <button @click="moveSequence(i, -1)" x-show="i > 0" class="grid h-7 w-7 place-items-center rounded-lg text-midnight-900/40 hover:bg-black/10 dark:text-cream/40 dark:hover:bg-white/10">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15 12 9 6 15"/></svg>
+                                </button>
+                                <button @click="moveSequence(i, 1)" x-show="i < sequence.length - 1" class="grid h-7 w-7 place-items-center rounded-lg text-midnight-900/40 hover:bg-black/10 dark:text-cream/40 dark:hover:bg-white/10">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9 12 15 18 9"/></svg>
+                                </button>
+                                <button @click="removeFromSequence(i)" x-show="sequence.length > 1" class="grid h-7 w-7 place-items-center rounded-lg text-red-400 hover:bg-red-500/10">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="flex gap-2">
+                    <button @click="addToSequence('focus')" class="btn-soft flex-1 py-2 text-xs">+ Focus</button>
+                    <button @click="addToSequence('short')" class="btn-soft flex-1 py-2 text-xs">+ Short break</button>
+                    <button @click="addToSequence('long')" class="btn-soft flex-1 py-2 text-xs">+ Long break</button>
+                </div>
+                <p class="mt-2 text-xs text-midnight-900/40 dark:text-cream/40">
+                    Current: <span x-text="sequence.length + ' sessions'"></span>
+                    <span x-show="sequenceIndex > 0"> · at step <span x-text="sequenceIndex + 1"></span></span>
+                    <button @click="sequenceIndex = 0; reset()" class="underline hover:text-violet">Reset</button>
+                </p>
+            </div>
+        </template>
+        <p x-show="!useSequence" class="text-xs text-midnight-900/40 dark:text-cream/40">Toggle on to create a custom sequence of focus sessions and breaks that loops automatically.</p>
     </div>
 
     <!-- Ambient sounds + distraction free -->
@@ -228,6 +291,13 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                                 :stroke-dasharray="289" :stroke-dashoffset="289 - (289 * progress / 100)" class="transition-all duration-300"/>
                     </svg>
                     <p class="font-mono text-7xl font-extrabold tabular-nums" x-text="display"></p>
+                </div>
+
+                <div class="mt-4 flex items-center justify-center gap-1.5" x-show="useSequence && sequence.length > 1">
+                    <template x-for="(step, i) in sequence" :key="i">
+                        <span class="h-2 rounded-full transition-all"
+                              :class="i === sequenceIndex ? 'w-5 bg-violet' : 'w-2 bg-white/20'"></span>
+                    </template>
                 </div>
 
                 <div class="mt-10 flex items-center gap-4">
@@ -325,12 +395,44 @@ function pomodoro() {
             short: {{ $breakMinutes * 60 }},
             long: {{ $longBreakMinutes * 60 }},
         },
+        useSequence: localStorage.getItem('focusUseSequence') === 'true',
+        sequence: JSON.parse(localStorage.getItem('focusSequence') || 'null'),
+        sequenceIndex: 0,
         init() {
             this.setMode('focus');
             this.bgKey = localStorage.getItem('focusBg') || 'none';
+            if (!this.sequence) {
+                this.sequence = [
+                    {type:'focus', duration:this.durations.focus},
+                    {type:'short', duration:this.durations.short},
+                    {type:'focus', duration:this.durations.focus},
+                    {type:'long', duration:this.durations.long},
+                ];
+                this.saveSequence();
+            }
             window.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && this.fullscreen) this.closeFullscreen();
             });
+        },
+        saveSequence() {
+            localStorage.setItem('focusSequence', JSON.stringify(this.sequence));
+            localStorage.setItem('focusUseSequence', this.useSequence);
+        },
+        addToSequence(type) {
+            const dur = type === 'focus' ? this.durations.focus : type === 'short' ? this.durations.short : this.durations.long;
+            this.sequence.push({type, duration: dur});
+            this.saveSequence();
+        },
+        removeFromSequence(i) {
+            if (this.sequence.length <= 1) return;
+            this.sequence.splice(i, 1);
+            this.saveSequence();
+        },
+        moveSequence(i, dir) {
+            const j = i + dir;
+            if (j < 0 || j >= this.sequence.length) return;
+            [this.sequence[i], this.sequence[j]] = [this.sequence[j], this.sequence[i]];
+            this.saveSequence();
         },
         setBg(key) {
             this.bgKey = key;
@@ -363,7 +465,13 @@ function pomodoro() {
         },
         reset() {
             this.pause();
-            this.total = this.durations[this.current];
+            if (this.useSequence && this.sequence.length) {
+                const step = this.sequence[this.sequenceIndex];
+                this.current = step.type;
+                this.total = step.duration;
+            } else {
+                this.total = this.durations[this.current];
+            }
             this.remaining = this.total;
             this.progress = 0;
             this.updateDisplay();
@@ -373,10 +481,18 @@ function pomodoro() {
             @this.completeSession(this.current, this.total);
             const s = Alpine.store('ambientSound'); if (s) s.stop();
             this.progress = 100;
-            if (this.current === 'focus') {
-                this.current = 'short';
+            if (this.useSequence && this.sequence.length) {
+                this.sequenceIndex = (this.sequenceIndex + 1) % this.sequence.length;
+                const next = this.sequence[this.sequenceIndex];
+                this.current = next.type;
+                this.total = next.duration;
             } else {
-                this.current = 'focus';
+                if (this.current === 'focus') {
+                    this.current = 'short';
+                } else {
+                    this.current = 'focus';
+                }
+                this.total = this.durations[this.current];
             }
             this.reset();
         },
@@ -388,6 +504,10 @@ function pomodoro() {
         },
         openFullscreen(mode, focusOnly = false) {
             this.current = mode;
+            if (this.useSequence && this.sequence.length) {
+                this.sequenceIndex = this.sequence.findIndex(s => s.type === mode);
+                if (this.sequenceIndex === -1) this.sequenceIndex = 0;
+            }
             this.reset();
             this.focusOnly = focusOnly;
             this.fullscreen = true;
