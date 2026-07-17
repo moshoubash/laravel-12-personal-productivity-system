@@ -1,4 +1,4 @@
-@props(['type' => 'button', 'href' => null])
+@props(['type' => 'submit', 'href' => null])
 
 @if ($href)
     <a {{ $attributes->merge(['class' => 'btn-primary']) }} {{ $href ? "href=$href" : '' }}>
