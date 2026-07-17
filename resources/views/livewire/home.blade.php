@@ -230,9 +230,9 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     <!-- Today's priorities -->
     <div class="mb-5">
         <h2 class="mb-3 text-lg font-extrabold">Today's priorities</h2>
-        <div class="space-y-2" wire:sortable="reorderTasks">
+        <div class="space-y-2" x-sortable="$wire.reorderTasks(ids)">
             @forelse ($todayTasks as $task)
-                <div wire:sortable.item="{{ $task->id }}" wire:key="task-{{ $task->id }}" class="card p-3">
+                <div data-sortable-id="{{ $task->id }}" wire:key="task-{{ $task->id }}" class="card p-3">
                     <div class="flex items-center gap-3">
                         <button wire:click="toggleTask({{ $task->id }})" class="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition {{ $task->is_done ? 'border-teal bg-teal text-white' : 'border-black/20 dark:border-white/20' }}" aria-label="Toggle complete">
                             @if ($task->is_done)<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>@endif
