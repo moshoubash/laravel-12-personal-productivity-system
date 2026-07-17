@@ -10,6 +10,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Volt::route('/life', 'life')->name('life');
     Volt::route('/focus', 'focus')->name('focus');
     Volt::route('/discovery', 'discovery')->name('discovery');
+    Volt::route('/chat', 'chat')->name('chat');
 });
 
 Route::view('profile', 'profile')
