@@ -111,7 +111,7 @@
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="grid h-9 w-9 place-items-center rounded-xl text-midnight-500 hover:bg-black/5 dark:text-cream/40 dark:hover:bg-white/10" aria-label="Logout">
+                <button class="grid h-9 w-9 place-items-center rounded-xl text-red-500 hover:bg-red-500/5 dark:text-red-500/40 dark:hover:bg-red-500/20" aria-label="Logout">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 </button>
             </form>

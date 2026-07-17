@@ -17,7 +17,8 @@ new #[Layout('components.layouts.app-shell')] class extends Component
 
     public string $newHabit = '';
     public ?string $newHabitArea = null;
-    public string $newHabitIcon = 'check';
+    public string $newHabitIcon = '✅';
+    public array $habitIcons = ['✅','📖','🧘','🏃','💪','💧','🥗','😴','💻','✍️','🎵','🎨','📞','📚','🧹','🚶','🚴','🧎','🙏','💛','☕','🌱','🎯','🧠','📝','🎧','🏋️','🚿','🧘‍♀️','🐕','🌅'];
 
     public function mount(): void
     {
@@ -223,6 +224,14 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 <option value="">No area</option>
                 @foreach ($areas as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach
             </select>
+            <div x-data="{ open: false }" class="relative">
+                <button type="button" @click="open = !open" class="grid h-[46px] w-[46px] place-items-center rounded-xl border-0 bg-cream-100 text-xl ring-1 ring-inset ring-black/10 dark:bg-midnight-800 dark:ring-white/10">{{ $newHabitIcon }}</button>
+                <div x-show="open" x-cloak @click.outside="open = false" class="absolute bottom-full left-1/2 z-20 mb-2 grid w-64 -translate-x-1/2 grid-cols-6 gap-1 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/5 dark:bg-midnight-800 dark:ring-white/10">
+                    @foreach ($habitIcons as $icon)
+                        <button type="button" wire:click="$set('newHabitIcon', '{{ $icon }}')" @click="open = false" class="grid h-9 w-9 place-items-center rounded-xl text-lg transition hover:bg-black/5 dark:hover:bg-white/10 {{ $newHabitIcon === $icon ? 'bg-violet/15 ring-2 ring-violet' : '' }}">{{ $icon }}</button>
+                    @endforeach
+                </div>
+            </div>
             <button type="submit" class="btn-primary">Add</button>
         </form>
 
@@ -231,7 +240,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 @php $done = $habit->logs->isNotEmpty(); @endphp
                 <div class="card flex flex-col items-center gap-2 p-4 text-center">
                     <button wire:click="toggleHabit({{ $habit->id }})" class="grid h-14 w-14 place-items-center rounded-2xl text-2xl transition {{ $done ? 'ring-2' : '' }}" style="background-color: {{ $habit->color }}1a; {{ $done ? 'box-shadow: 0 0 0 2px '.$habit->color.'66;' : '' }}">
-                        {{ $habit->icon }}
+                        {{ $habit->icon_display }}
                     </button>
                     <span class="text-sm font-semibold">{{ $habit->name }}</span>
                     <div class="flex items-center gap-2">

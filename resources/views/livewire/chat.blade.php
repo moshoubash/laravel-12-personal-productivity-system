@@ -222,12 +222,16 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                     </div>
                 @else
                     @foreach ($messages as $message)
-                        <div class="flex {{ $message->role === 'user' ? 'justify-end' : 'justify-start' }}">
-                            <div class="max-w-[85%] rounded-2xl px-4 py-3 {{ $message->role === 'user' ? 'bg-violet text-white' : 'bg-white dark:bg-midnight-800' }}">
+                        <div class="group flex {{ $message->role === 'user' ? 'justify-end' : 'justify-start' }}">
+                            <div class="relative max-w-[85%] rounded-2xl px-4 py-3 {{ $message->role === 'user' ? 'bg-violet text-white' : 'bg-white dark:bg-midnight-800' }}">
+                                <button x-data="{ copied: false }" @click="navigator.clipboard.writeText({{ json_encode($message->content) }}); copied = true; setTimeout(() => copied = false, 2000)" class="absolute -top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-white/20 text-xs opacity-0 shadow transition group-hover:opacity-100 hover:bg-white/30" aria-label="Copy">
+                                    <svg x-show="!copied" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                                    <svg x-show="copied" class="h-4 w-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                </button>
                                 @if ($message->role === 'user')
-                                    <p class="whitespace-pre-wrap text-sm leading-relaxed">{{ $message->content }}</p>
+                                    <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto">{{ $message->content }}</p>
                                 @else
-                                    <div class="prose-chat text-sm" wire:ignore>{!! $this->md($message->content) !!}</div>
+                                    <div class="prose-chat text-sm" dir="auto" wire:ignore>{!! $this->md($message->content) !!}</div>
                                 @endif
                             </div>
                         </div>
@@ -238,7 +242,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 @if ($isStreaming)
                     <div class="flex justify-start" wire:stream="streamed">
                         <div class="max-w-[85%] rounded-2xl bg-white px-4 py-3 dark:bg-midnight-800">
-                            <p class="whitespace-pre-wrap text-sm leading-relaxed" wire:ignore></p>
+                            <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto" wire:ignore></p>
                             <span class="ml-1 inline-block h-4 w-1.5 animate-pulse-soft bg-violet align-middle"></span>
                         </div>
                     </div>

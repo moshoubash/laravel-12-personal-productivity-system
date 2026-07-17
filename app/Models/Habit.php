@@ -36,4 +36,30 @@ class Habit extends Model
     {
         return $this->hasMany(HabitLog::class);
     }
+
+    public function getIconDisplayAttribute(): string
+    {
+        return match ($this->icon) {
+            'check', 'done' => '✅',
+            'book', 'read' => '📖',
+            'meditate', 'mindfulness' => '🧘',
+            'run', 'jog' => '🏃',
+            'gym', 'workout' => '💪',
+            'water', 'drink' => '💧',
+            'eat', 'food' => '🥗',
+            'sleep', 'rest' => '😴',
+            'code', 'program' => '💻',
+            'write', 'journal' => '✍️',
+            'music' => '🎵',
+            'art', 'draw' => '🎨',
+            'call' => '📞',
+            'clean' => '🧹',
+            'walk' => '🚶',
+            'bike' => '🚴',
+            'yoga' => '🧎',
+            'pray' => '🙏',
+            'gratitude' => '💛',
+            default => $this->icon ?: '✅',
+        };
+    }
 }

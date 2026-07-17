@@ -299,7 +299,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             @forelse ($habits as $habit)
                 @php $done = $habit->logs->isNotEmpty(); @endphp
                 <button wire:click="toggleHabit({{ $habit->id }})" class="card flex flex-col items-center gap-2 p-4 text-center transition {{ $done ? 'ring-2' : '' }}" style="{{ $done ? 'box-shadow: 0 0 0 2px '.$habit->color.'66;' : '' }}">
-                    <span class="grid h-11 w-11 place-items-center rounded-full text-xl" style="background-color: {{ $habit->color }}1a;">{{ $habit->icon }}</span>
+                    <span class="grid h-11 w-11 place-items-center rounded-full text-xl" style="background-color: {{ $habit->color }}1a;">{{ $habit->icon_display }}</span>
                     <span class="text-sm font-semibold">{{ $habit->name }}</span>
                     <span class="chip {{ $done ? 'text-white' : 'bg-black/5 text-midnight-900/40 dark:bg-white/5 dark:text-cream/40' }}" style="{{ $done ? 'background-color: '.$habit->color : '' }}">{{ $done ? 'Done' : 'Tap' }}</span>
                 </button>
