@@ -21,15 +21,19 @@
                 try {
                     var stored = localStorage.getItem('theme');
                     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    var dark = stored ? stored === 'dark' : true; /* dark by default */
-                    if (dark) document.documentElement.classList.add('dark');
+                    var dark = stored ? stored === 'dark' : true;
+                    document.documentElement.classList.toggle('dark', dark);
                 } catch (e) {}
             })();
         </script>
     </head>
     <body class="font-sans antialiased min-h-screen">
         <div class="min-h-screen bg-cream text-midnight-900 dark:bg-midnight-950 dark:text-cream">
-            @yield('app-shell', $slot)
+            @hasSection('app-shell')
+                @yield('app-shell')
+            @else
+                {{ $slot }}
+            @endif
         </div>
     </body>
 </html>

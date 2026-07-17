@@ -20,6 +20,8 @@ class OpenRouterService
         'mistralai/mistral-7b-instruct' => 'Mistral 7B',
         'mistralai/mixtral-8x7b-instruct' => 'Mixtral 8x7B',
         'google/gemini-flash-1.5' => 'Gemini Flash',
+        'tencent/hy3:free' => 'Tencent: Hy3 (free)',
+        'cohere/north-mini-code:free' => 'Cohere: North Mini Code (free)',
     ];
 
     protected function apiKey(): ?string

@@ -164,7 +164,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     <div class="card mb-5 p-4">
         <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Ambient sound</h2>
         <div class="grid grid-cols-3 gap-2">
-            <template x-for="s in [{id:'rain',icon:'🌧️',label:'Rain'},{id:'white',icon:'⚪',label:'White noise'},{id:'lofi',icon:'🎵',label:'Lo-fi'}]" :key="s.id">
+            <template x-for="s in [{id:'rain',icon:'🌧️',label:'Rain'},{id:'coffee_shop',icon:'☕️',label:'Coffee shop'},{id:'lofi',icon:'🎵',label:'Lo-fi'}]" :key="s.id">
                 <button @click="toggleSound(s.id)" class="flex flex-col items-center gap-1 rounded-xl p-3 transition"
                         :class="sound === s.id ? 'bg-violet/15 text-violet' : 'bg-black/5 text-midnight-900/50 dark:bg-white/5 dark:text-cream/50'">
                     <span class="text-2xl" x-text="s.icon"></span>
@@ -223,7 +223,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             </div>
 
             <div class="mt-8 flex items-center gap-3">
-                <template x-for="s in [{id:'rain',icon:'🌧️'},{id:'white',icon:'⚪'},{id:'lofi',icon:'🎵'}]" :key="s.id">
+                <template x-for="s in [{id:'rain',icon:'🌧️'},{id:'coffee_shop',icon:'☕️'},{id:'lofi',icon:'🎵'}]" :key="s.id">
                     <button @click="toggleSound(s.id)" class="grid h-12 w-12 place-items-center rounded-full text-xl transition" :class="sound === s.id ? 'bg-violet/30' : 'bg-white/10 hover:bg-white/20'" x-text="s.icon"></button>
                 </template>
             </div>
@@ -331,7 +331,7 @@ function pomodoro() {
         playSound(id) {
             const urls = {
                 rain: 'https://actions.google.com/sounds/v1/weather/rain_on_roof.ogg',
-                white: 'https://actions.google.com/sounds/v1/ambiences/white_noise.ogg',
+                coffee_shop: 'https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg',
                 lofi: 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3',
             };
             if (this.audio) this.audio.pause();

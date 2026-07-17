@@ -11,8 +11,10 @@
         <script>
             (function () {
                 try {
-                    var dark = localStorage.getItem('theme') ? localStorage.getItem('theme') === 'dark' : true;
-                    if (dark) document.documentElement.classList.add('dark');
+                    var stored = localStorage.getItem('theme');
+                    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    var dark = stored ? stored === 'dark' : true;
+                    document.documentElement.classList.toggle('dark', dark);
                 } catch (e) {}
             })();
         </script>

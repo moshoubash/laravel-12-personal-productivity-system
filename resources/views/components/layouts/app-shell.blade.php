@@ -4,7 +4,7 @@
 
 @section('app-shell')
 <div class="mx-auto flex min-h-screen w-full max-w-6xl flex-col lg:pl-60"
-     x-data="{ themeToggle() { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', d ? 'dark' : 'light'); } }">
+     x-data="{ init() { var s=localStorage.getItem('theme'); document.documentElement.classList.toggle('dark',s?s==='dark':true) }, themeToggle() { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', d ? 'dark' : 'light'); } }">
 
     <!-- Top bar -->
     <header class="sticky top-0 z-30 border-b border-black/5 bg-cream/80 backdrop-blur-md dark:border-white/5 dark:bg-midnight-950/80">
