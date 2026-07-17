@@ -1,5 +1,8 @@
 @props(['title' => null, 'header' => null])
 
+@extends('layouts.app')
+
+@section('app-shell')
 <div class="mx-auto flex min-h-screen w-full max-w-6xl flex-col lg:pl-60"
      x-data="{ themeToggle() { const d = document.documentElement.classList.toggle('dark'); localStorage.setItem('theme', d ? 'dark' : 'light'); } }">
 
@@ -109,3 +112,4 @@
 
     <!-- Desktop content offset -->
 </div>
+@endsection

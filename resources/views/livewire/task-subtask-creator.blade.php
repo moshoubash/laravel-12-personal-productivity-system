@@ -1,9 +1,8 @@
 <?php
 
-use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('components.layouts.app-shell')] class extends Component
+new class extends Component
 {
     public int $taskId;
     public string $title = '';

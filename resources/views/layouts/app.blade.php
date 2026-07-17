@@ -29,7 +29,7 @@
     </head>
     <body class="font-sans antialiased min-h-screen">
         <div class="min-h-screen bg-cream text-midnight-900 dark:bg-midnight-950 dark:text-cream">
-            {{ $slot }}
+            @yield('app-shell', $slot)
         </div>
     </body>
 </html>
