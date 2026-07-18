@@ -131,7 +131,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
         <div class="relative mx-auto grid h-56 w-56 place-items-center rounded-full" :class="current === 'focus' ? 'bg-violet/10' : 'bg-teal/10'">
             <svg class="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" class="text-black/5 dark:text-white/5" stroke-width="6"/>
-                <circle cx="50" cy="50" r="46" fill="none" :stroke="current === 'focus' ? '#7c3aed' : '#14b8a6'" stroke-width="6" stroke-linecap="round"
+                <circle cx="50" cy="50" r="46" fill="none" :stroke="current === 'focus' ? '#3182ce' : '#14b8a6'" stroke-width="6" stroke-linecap="round"
                         :stroke-dasharray="289" :stroke-dashoffset="289 - (289 * progress / 100)" class="transition-all duration-300"/>
             </svg>
             <div>
@@ -312,7 +312,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                 <div class="relative grid h-72 w-72 place-items-center rounded-full" :class="(focusOnly || current === 'focus') ? 'bg-violet/10' : 'bg-teal/10'">
                     <svg class="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 100 100">
                         <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
-                        <circle cx="50" cy="50" r="46" fill="none" :stroke="(focusOnly || current === 'focus') ? '#7c3aed' : '#14b8a6'" stroke-width="5" stroke-linecap="round"
+                        <circle cx="50" cy="50" r="46" fill="none" :stroke="(focusOnly || current === 'focus') ? '#3182ce' : '#14b8a6'" stroke-width="5" stroke-linecap="round"
                                 :stroke-dasharray="289" :stroke-dashoffset="289 - (289 * progress / 100)" class="transition-all duration-300"/>
                     </svg>
                     <p class="font-mono text-7xl font-extrabold tabular-nums" x-text="display"></p>

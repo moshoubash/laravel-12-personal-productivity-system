@@ -96,7 +96,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             'newHabit' => 'required|string|max:255',
             'newHabitArea' => 'nullable|exists:life_areas,id',
         ]);
-        $colors = ['#14b8a6', '#7c3aed', '#f59e0b', '#ec4899', '#3b82f6', '#22c55e'];
+        $colors = ['#14b8a6', '#3182ce', '#f59e0b', '#ec4899', '#3b82f6', '#22c55e'];
         auth()->user()->habits()->create([
             'name' => $this->newHabit,
             'life_area_id' => $this->newHabitArea,
@@ -188,7 +188,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                             <span class="font-bold text-violet">{{ $goal->progress }}%</span>
                         </div>
                         <div class="h-2 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/5">
-                            <div class="h-full rounded-full bg-gradient-to-r from-violet to-teal transition-all" style="width: {{ $goal->progress }}%"></div>
+                            <div class="h-full rounded-full bg-violet transition-all" style="width: {{ $goal->progress }}%"></div>
                         </div>
                     </div>
 

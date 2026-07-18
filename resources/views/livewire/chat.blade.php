@@ -167,72 +167,127 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     }
 }; ?>
 
-<div class="flex h-[calc(100vh-9rem)] flex-col" x-data="{ scroll() { $nextTick(() => { const el = document.getElementById('chat-scroll'); if (el) el.scrollTop = el.scrollHeight; }) } }" @message-added.window="scroll()" @stream-done.window="scroll()">
+<div class="flex h-[calc(100vh-9rem)] flex-col"
+     x-data="{ scroll() { $nextTick(() => { const el = document.getElementById('chat-scroll'); if (el) el.scrollTop = el.scrollHeight; }) } }"
+     @message-added.window="scroll()" @stream-done.window="scroll()">
+
     <!-- Header -->
-    <div class="mb-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+    <div class="mb-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
             <button @click="document.getElementById('chat-sidebar').classList.toggle('hidden')" class="btn-ghost h-10 w-10 !px-0 lg:hidden" aria-label="Conversations">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
             </button>
-            <h1 class="text-xl font-extrabold">AI Chat</h1>
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-primary-container dark:text-inverse-on-surface">AI Chat</h1>
+                <p class="text-xs text-on-surface-variant/60 dark:text-inverse-on-surface/50">Ask questions, brainstorm, and get help</p>
+            </div>
         </div>
         <div class="flex items-center gap-2">
-            <select wire:model.live="model" wire:change="switchModel($event.target.value)" class="input w-auto py-2 text-sm">
+            <select wire:model.live="model" wire:change="switchModel($event.target.value)" class="input w-auto py-2 pr-8 text-sm">
                 @foreach ($models as $id => $label)
                     <option value="{{ $id }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <button wire:click="newConversation" class="btn-soft text-sm">New</button>
+            <button wire:click="newConversation" class="btn-primary text-sm">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                New chat
+            </button>
         </div>
     </div>
 
-    <div class="flex flex-1 gap-3 overflow-hidden">
+    <div class="flex flex-1 gap-4 overflow-hidden">
         <!-- Sidebar -->
-        <aside id="chat-sidebar" class="hidden w-60 shrink-0 flex-col overflow-y-auto rounded-2xl bg-black/5 p-2 dark:bg-white/5 lg:flex">
-            <button wire:click="newConversation" class="btn-soft mb-2 w-full text-sm">+ New chat</button>
+        <aside id="chat-sidebar"
+               class="hidden w-64 shrink-0 flex-col overflow-y-auto rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-3 dark:border-white/10 dark:bg-midnight-850 lg:flex">
+            <button wire:click="newConversation" class="btn-soft mb-3 w-full text-sm">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                New conversation
+            </button>
             <div class="space-y-1">
-                @foreach ($conversations as $conv)
-                    <div class="group flex items-center gap-1 rounded-xl px-3 py-2 {{ $conv->id === $conversationId ? 'bg-violet/10 text-violet' : 'hover:bg-black/5 dark:hover:bg-white/10' }}">
-                        <button wire:click="selectConversation({{ $conv->id }})" class="flex-1 truncate text-left text-sm font-medium">
-                            {{ $conv->title }}
+                @forelse ($conversations as $conv)
+                    <div class="group flex items-center gap-1 rounded-xl px-3 py-2.5 transition {{ $conv->id === $conversationId ? 'bg-violet/10 text-violet' : 'text-on-surface-variant hover:bg-on-surface/5 dark:text-inverse-on-surface/60 dark:hover:bg-white/5' }}">
+                        <button wire:click="selectConversation({{ $conv->id }})" class="flex min-w-0 flex-1 items-center gap-2 text-left">
+                            <svg class="h-4 w-4 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span class="truncate text-sm font-medium">{{ $conv->title }}</span>
                         </button>
-                        <button wire:click="deleteConversation({{ $conv->id }})" wire:confirm="Delete this conversation?" class="opacity-0 transition group-hover:opacity-100" aria-label="Delete">
-                            <svg class="h-4 w-4 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                        <button wire:click="deleteConversation({{ $conv->id }})" wire:confirm="Delete this conversation?" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg opacity-0 text-red-400 transition group-hover:opacity-100 hover:bg-red-500/10" aria-label="Delete">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
                         </button>
                     </div>
-                @endforeach
+                @empty
+                    <div class="px-3 py-8 text-center text-sm text-on-surface-variant/50 dark:text-inverse-on-surface/40">
+                        <div class="mb-1 text-2xl">💬</div>
+                        <p>No conversations yet</p>
+                    </div>
+                @endforelse
             </div>
         </aside>
 
-        <!-- Messages -->
-        <div class="flex flex-1 flex-col overflow-hidden rounded-2xl bg-black/5 dark:bg-white/5">
-            <div id="chat-scroll" class="flex-1 space-y-4 overflow-y-auto p-4" x-init="scroll()">
+        <!-- Messages + Composer -->
+        <div class="flex flex-1 flex-col overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-lowest dark:border-white/10 dark:bg-midnight-850">
+            <!-- Messages area -->
+            <div id="chat-scroll" class="flex-1 space-y-5 overflow-y-auto px-5 py-5" x-init="scroll()">
                 @if (!$configured)
-                    <div class="mx-auto mt-10 max-w-sm rounded-2xl bg-amber/10 p-5 text-center text-sm text-amber">
-                        <div class="text-3xl">🔑</div>
-                        <p class="mt-2 font-semibold">No API key yet</p>
-                        <p class="mt-1 text-amber/80">Add your OpenRouter API key in Settings to start chatting. It's encrypted and only sent to OpenRouter.</p>
-                        <a href="{{ route('settings') }}" wire:navigate class="btn-primary mt-3 inline-flex text-sm">Go to Settings</a>
+                    <div class="mx-auto mt-16 max-w-sm text-center">
+                        <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-amber/10">
+                            <svg class="h-8 w-8 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-on-surface dark:text-inverse-on-surface">API key required</h2>
+                        <p class="mt-2 text-sm text-on-surface-variant/70 dark:text-inverse-on-surface/60">Add your OpenRouter API key in Settings to start chatting. It's encrypted end-to-end.</p>
+                        <a href="{{ route('settings') }}" wire:navigate class="btn-primary mt-5 inline-flex text-sm">Go to Settings</a>
                     </div>
+
                 @elseif ($messages->count() === 0)
-                    <div class="mx-auto mt-16 max-w-sm text-center text-midnight-900/40 dark:text-cream/40">
-                        <div class="text-5xl">✨</div>
-                        <p class="mt-3 font-semibold">Start a conversation</p>
-                        <p class="text-sm">Chat with GPT, Claude, Llama, Mistral and more.</p>
+                    <div class="mx-auto mt-20 flex max-w-md flex-col items-center text-center">
+                        <div class="mb-5 grid h-20 w-20 place-items-center rounded-3xl bg-violet/10">
+                            <svg class="h-10 w-10 text-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                <path d="M8 9h8M8 13h6"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-extrabold tracking-tight text-on-surface dark:text-inverse-on-surface">Start a conversation</h2>
+                        <p class="mt-2 text-sm text-on-surface-variant/70 dark:text-inverse-on-surface/60">Chat with GPT, Claude, Llama, Mistral and more. Choose a model above and ask anything.</p>
+                        <div class="mt-6 flex flex-wrap justify-center gap-2">
+                            <button @click="$wire.send('What can you help me with?')" class="btn-soft py-2 text-xs">What can you do?</button>
+                            <button @click="$wire.send('Summarize the key principles of productivity')" class="btn-soft py-2 text-xs">Productivity tips</button>
+                            <button @click="$wire.send('Help me brainstorm ideas for my project')" class="btn-soft py-2 text-xs">Brainstorm ideas</button>
+                        </div>
                     </div>
+
                 @else
                     @foreach ($messages as $message)
                         <div class="group flex {{ $message->role === 'user' ? 'justify-end' : 'justify-start' }}">
-                            <div class="relative max-w-[85%] rounded-2xl px-4 py-3 {{ $message->role === 'user' ? 'bg-violet text-white' : 'bg-white dark:bg-midnight-800' }}">
-                                <button x-data="{ copied: false }" @click="navigator.clipboard.writeText({{ json_encode($message->content) }}); copied = true; setTimeout(() => copied = false, 2000)" class="absolute -top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-white/20 text-xs opacity-0 shadow transition group-hover:opacity-100 hover:bg-white/30" aria-label="Copy">
-                                    <svg x-show="!copied" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-                                    <svg x-show="copied" class="h-4 w-4 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                                </button>
-                                @if ($message->role === 'user')
-                                    <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto">{{ $message->content }}</p>
-                                @else
-                                    <div class="prose-chat text-sm" dir="auto" wire:ignore>{!! $this->md($message->content) !!}</div>
-                                @endif
+                            <div class="flex max-w-[80%] gap-3 {{ $message->role === 'user' ? 'flex-row-reverse' : 'flex-row' }}">
+                                <!-- Avatar -->
+                                <div class="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-xl {{ $message->role === 'user' ? 'bg-violet/10 text-violet' : 'bg-gradient-to-br from-primary-container to-violet text-white' }}">
+                                    @if ($message->role === 'user')
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+                                    @else
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 2-2 3-2 5h-4c0-2-2-3-2-5a4 4 0 0 1 4-4z"/><path d="M12 14v4M8 22h8"/></svg>
+                                    @endif
+                                </div>
+
+                                <!-- Bubble -->
+                                <div class="min-w-0">
+                                    <div class="rounded-2xl px-4 py-3 {{ $message->role === 'user' ? 'bg-violet text-white' : 'bg-surface-container-low dark:bg-midnight-800' }}">
+                                        @if ($message->role === 'user')
+                                            <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto">{{ $message->content }}</p>
+                                        @else
+                                            <div class="prose-chat text-sm" dir="auto" wire:ignore>{!! $this->md($message->content) !!}</div>
+                                        @endif
+                                    </div>
+                                    <!-- Meta row -->
+                                    <div class="mt-1 flex items-center gap-2 px-1 {{ $message->role === 'user' ? 'justify-end' : 'justify-start' }}">
+                                        <span class="text-[11px] text-on-surface-variant/40 dark:text-inverse-on-surface/30">{{ $message->created_at->diffForHumans() }}</span>
+                                        <button x-data="{ copied: false }"
+                                                @click="navigator.clipboard.writeText({{ json_encode($message->content) }}); copied = true; setTimeout(() => copied = false, 2000)"
+                                                class="grid h-6 w-6 place-items-center rounded-lg text-on-surface-variant/30 opacity-0 transition group-hover:opacity-100 hover:bg-on-surface/5 dark:text-inverse-on-surface/30 dark:hover:bg-white/10"
+                                                aria-label="Copy">
+                                            <svg x-show="!copied" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                                            <svg x-show="copied" class="h-3.5 w-3.5 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -240,24 +295,35 @@ new #[Layout('components.layouts.app-shell')] class extends Component
 
                 <!-- Live streaming target -->
                 @if ($isStreaming)
-                    <div class="flex justify-start" wire:stream="streamed">
-                        <div class="max-w-[85%] rounded-2xl bg-white px-4 py-3 dark:bg-midnight-800">
-                            <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto" wire:ignore></p>
-                            <span class="ml-1 inline-block h-4 w-1.5 animate-pulse-soft bg-violet align-middle"></span>
+                    <div class="flex justify-start">
+                        <div class="flex max-w-[80%] gap-3">
+                            <div class="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-container to-violet text-white">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 2-2 3-2 5h-4c0-2-2-3-2-5a4 4 0 0 1 4-4z"/><path d="M12 14v4M8 22h8"/></svg>
+                            </div>
+                            <div>
+                                <div class="rounded-2xl bg-surface-container-low px-4 py-3 dark:bg-midnight-800">
+                                    <div wire:stream="streamed">
+                                        <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto" wire:ignore></p>
+                                    </div>
+                                    <span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse-soft bg-violet align-middle"></span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @endif
             </div>
 
             <!-- Composer -->
-            <div class="border-t border-black/5 p-3 dark:border-white/10">
+            <div class="border-t border-outline-variant/30 px-4 py-3 dark:border-white/10">
                 <form wire:submit="send(null, '{{ $model }}')" class="flex items-end gap-2">
-                    <textarea wire:model="prompt" rows="1" placeholder="Message the AI…" class="input max-h-32 flex-1 resize-none"
-                        x-on:keydown.enter.prevent="$wire.send(null, '{{ $model }}')"
-                        x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 128) + 'px'"></textarea>
-                    <button type="submit" class="btn-primary h-12 w-12 shrink-0 !px-0" @disabled($isStreaming) aria-label="Send">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>
-                    </button>
+                    <div class="relative flex-1">
+                        <textarea wire:model="prompt" rows="1" placeholder="Ask anything…" class="input max-h-36 w-full resize-none pr-10"
+                            x-on:keydown.enter.prevent="$wire.send(null, '{{ $model }}')"
+                            x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 144) + 'px'"></textarea>
+                        <button type="submit" class="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-lg bg-violet text-white transition hover:bg-violet-light disabled:opacity-50 disabled:pointer-events-none" @disabled($isStreaming) aria-label="Send">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>

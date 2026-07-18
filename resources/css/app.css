@@ -1,30 +1,96 @@
 @import 'tailwindcss';
 
-/* Enable class-based dark mode (toggled by Alpine on <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    /* Brand palette */
-    --color-violet: #7c3aed;
-    --color-violet-light: #a78bfa;
+    /* Surface / Background — celestial blue-tinted neutrals */
+    --color-surface: #f5faff;
+    --color-surface-dim: #d5dbdf;
+    --color-surface-bright: #f5faff;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #eff4f9;
+    --color-surface-container: #e9eef3;
+    --color-surface-container-high: #e4e9ee;
+    --color-surface-container-highest: #dee3e8;
+    --color-on-surface: #171c20;
+    --color-on-surface-variant: #43474e;
+    --color-inverse-surface: #2c3135;
+    --color-inverse-on-surface: #ecf1f6;
+
+    --color-outline: #74777f;
+    --color-outline-variant: #c4c6cf;
+
+    /* Primary (deep ink) */
+    --color-primary: #002045;
+    --color-on-primary: #ffffff;
+    --color-primary-container: #1a365d;
+    --color-on-primary-container: #86a0cd;
+    --color-inverse-primary: #adc7f7;
+
+    /* Secondary (action blue) */
+    --color-secondary: #0061a5;
+    --color-on-secondary: #ffffff;
+    --color-secondary-container: #66affe;
+    --color-on-secondary-container: #004172;
+
+    /* Tertiary */
+    --color-tertiary: #002337;
+    --color-on-tertiary: #ffffff;
+    --color-tertiary-container: #003957;
+    --color-on-tertiary-container: #54a5df;
+
+    /* Error */
+    --color-error: #ba1a1a;
+    --color-on-error: #ffffff;
+    --color-error-container: #ffdad6;
+    --color-on-error-container: #93000a;
+
+    /* Fixed tones */
+    --color-primary-fixed: #d6e3ff;
+    --color-primary-fixed-dim: #adc7f7;
+    --color-on-primary-fixed: #001b3c;
+    --color-on-primary-fixed-variant: #2d476f;
+    --color-secondary-fixed: #d2e4ff;
+    --color-secondary-fixed-dim: #9fcaff;
+    --color-on-secondary-fixed: #001d37;
+    --color-on-secondary-fixed-variant: #00497e;
+    --color-tertiary-fixed: #cbe6ff;
+    --color-tertiary-fixed-dim: #8ecdff;
+    --color-on-tertiary-fixed: #001e30;
+    --color-on-tertiary-fixed-variant: #004b71;
+
+    --color-background: #f5faff;
+    --color-on-background: #171c20;
+    --color-surface-tint: #455f88;
+
+    /* Legacy aliases mapped to new palette */
+    --color-violet: #3182ce;
+    --color-violet-light: #63b3ed;
     --color-teal: #14b8a6;
     --color-amber: #f59e0b;
 
-    /* Midnight / indigo surface scale */
-    --color-midnight-950: #0a0a1a;
-    --color-midnight-900: #0f1024;
-    --color-midnight-850: #14162e;
-    --color-midnight-800: #1a1c3a;
-    --color-midnight-700: #262a52;
-    --color-midnight-600: #353a6e;
+    --color-cream: #edf2f7;
+    --color-cream-100: #e2e8f0;
+    --color-cream-200: #cbd5e0;
 
-    /* Warm off-white (light mode) */
-    --color-cream: #faf9f6;
-    --color-cream-100: #f1efea;
-    --color-cream-200: #e6e3dc;
+    --color-midnight-950: #0a1628;
+    --color-midnight-900: #0f1d36;
+    --color-midnight-850: #152744;
+    --color-midnight-800: #1c3355;
+    --color-midnight-700: #2a4a73;
+    --color-midnight-600: #5b7fa3;
 
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Semantic helpers */
+    --color-canvas: #edf2f7;
+    --color-accent: #3182ce;
+    --color-accent-light: #63b3ed;
+    --color-accent-lighter: #ebf8ff;
+    --color-success: #14b8a6;
 
+    /* Typography */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Shape — 16px standard, 24px containers */
     --radius-xl: 1rem;
     --radius-2xl: 1.5rem;
     --radius-3xl: 2rem;
@@ -37,15 +103,14 @@
     }
 
     body {
-        @apply bg-cream text-midnight-900 antialiased;
+        @apply bg-cream text-on-surface antialiased;
         font-feature-settings: 'cv11', 'ss01';
     }
 
     .dark body {
-        @apply bg-midnight-950 text-cream;
+        @apply bg-midnight-950 text-inverse-on-surface;
     }
 
-    /* Larger default tap targets on mobile */
     button:not([disabled]),
     a {
         @apply touch-manipulation;
@@ -57,42 +122,64 @@
     }
 }
 
-/* ---- Components (v4 utilities) ---- */
+/* ---- Components ---- */
 @utility card {
-    @apply rounded-2xl bg-white/80 shadow-sm ring-1 ring-black/5 backdrop-blur;
+    @apply rounded-2xl bg-surface-container-lowest p-6;
+    box-shadow: 0 4px 20px rgba(26, 54, 93, 0.04);
     @variant dark {
-        @apply bg-midnight-850/80 shadow-none ring-1 ring-white/10;
+        @apply bg-midnight-850 shadow-none ring-1 ring-white/10;
     }
 }
+
 @utility btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
 }
+
 @utility btn-primary {
     @apply btn bg-violet text-white shadow-lg shadow-violet/30 hover:bg-violet-light;
-}
-@utility btn-ghost {
-    @apply btn bg-transparent text-midnight-700 hover:bg-black/5;
     @variant dark {
-        @apply text-cream/80 hover:bg-white/10;
+        @apply bg-violet text-white shadow-lg shadow-violet/30;
     }
 }
+
+@utility btn-ghost {
+    @apply btn bg-transparent text-on-surface-variant hover:bg-on-surface/5;
+    @variant dark {
+        @apply text-inverse-on-surface/80 hover:bg-white/10;
+    }
+}
+
 @utility btn-soft {
     @apply btn bg-violet/10 text-violet hover:bg-violet/20;
     @variant dark {
         @apply bg-violet/20 text-violet-light;
     }
 }
+
 @utility input {
-    @apply w-full rounded-xl border-0 bg-cream-100 px-4 py-3 text-base text-midnight-900 ring-1 ring-inset ring-black/10 placeholder:text-midnight-900/40 focus:ring-2 focus:ring-violet;
+    @apply w-full rounded-xl border border-cream-200 bg-surface-container-lowest px-4 py-3 text-base text-on-surface placeholder:text-on-surface/40 focus:border-violet focus:ring-2 focus:ring-violet/20;
     @variant dark {
-        @apply bg-midnight-800 text-cream ring-white/10 placeholder:text-cream/30 focus:ring-violet-light;
+        @apply border-transparent bg-midnight-800 text-inverse-on-surface ring-1 ring-white/10 placeholder:text-inverse-on-surface/30 focus:border-violet-light focus:ring-violet-light/20;
     }
 }
+
 @utility chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
 }
+
 @utility nav-pill {
     @apply flex flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-xs font-semibold transition;
+}
+
+@utility progress-bar {
+    @apply h-2 w-full overflow-hidden rounded-full bg-cream;
+    @variant dark {
+        @apply bg-white/10;
+    }
+}
+
+@utility progress-fill {
+    @apply h-full rounded-full bg-violet transition-all;
 }
 
 /* ---- Utilities ---- */
@@ -115,12 +202,12 @@
     }
 }
 
-/* Alpine transitions */
+/* Alpine */
 [x-cloak] {
     display: none !important;
 }
 
-/* Livewire sortable drag helpers */
+/* Sortable */
 .sortable-ghost {
     @apply opacity-40;
 }
@@ -129,38 +216,47 @@
     @apply rotate-1 scale-[1.02] shadow-2xl;
 }
 
-/* Markdown content (AI chat / recommendations) */
+/* Markdown (AI chat) */
 .prose-chat h1,
 .prose-chat h2,
 .prose-chat h3 {
     @apply font-bold mt-4 mb-2;
 }
+
 .prose-chat p {
     @apply my-2 leading-relaxed;
 }
+
 .prose-chat ul {
     @apply my-2 list-disc pl-5 space-y-1;
 }
+
 .prose-chat ol {
     @apply my-2 list-decimal pl-5 space-y-1;
 }
+
 .prose-chat a {
     @apply text-violet underline;
 }
+
 .prose-chat code:not(pre code) {
     @apply rounded bg-black/10 px-1.5 py-0.5 text-sm;
 }
+
 .dark .prose-chat code:not(pre code) {
     @apply bg-white/10;
 }
+
 .prose-chat pre {
-    @apply my-3 overflow-x-auto rounded-xl bg-midnight-950 p-4 text-sm text-cream;
+    @apply my-3 overflow-x-auto rounded-xl bg-midnight-950 p-4 text-sm text-inverse-on-surface;
 }
+
 .prose-chat blockquote {
-    @apply my-2 border-l-4 border-violet/50 pl-3 italic text-midnight-700/80;
+    @apply my-2 border-l-4 border-violet/50 pl-3 italic text-on-surface-variant/80;
 }
+
 .dark .prose-chat blockquote {
-    @apply text-cream/70;
+    @apply text-inverse-on-surface/70;
 }
 
 /* Animations */
@@ -168,6 +264,7 @@
     from { opacity: 0; transform: scale(0.96) translateY(6px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
 }
+
 .animate-pop {
     animation: pop-in 0.25s ease-out both;
 }
@@ -176,6 +273,7 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }
 }
+
 .animate-pulse-soft {
     animation: pulse-soft 2s ease-in-out infinite;
 }
