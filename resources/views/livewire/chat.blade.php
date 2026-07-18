@@ -124,8 +124,56 @@ new #[Layout('components.layouts.app-shell')] class extends Component
         $this->isStreaming = true;
         $this->dispatch('message-added');
 
+        $user = Auth::user();
+        $todaySeconds = $user->pomodoroSessions()->whereDate('started_at', today())->where('type', 'focus')->where('completed', true)->sum('duration_seconds');
+
+        $openTasks = $user->tasks()->whereNull('parent_id')->where('is_done', false)->orderBy('priority')->orderBy('due_date')->get();
+        $doneTasksToday = $user->tasks()->where('is_done', true)->whereDate('completed_at', today())->count();
+
+        $goals = $user->goals()->where('status', '!=', 'archived')->with('milestones')->get();
+        $habits = $user->habits()->with(['logs' => fn ($q) => $q->where('logged_date', today())])->get();
+
+        $taskList = $openTasks->map(fn ($t) => '- ' . $t->title . ' [' . $t->priority . ']' . ($t->lifeArea ? ' (' . $t->lifeArea->name . ')' : '') . ($t->due_date ? ' — due ' . $t->due_date->format('M j') : ''))->join("\n");
+
+        $habitList = $habits->map(fn ($h) => '- ' . $h->name . ' (' . ($h->logs->isNotEmpty() ? 'done today' : 'not done today') . ')')->join("\n");
+
+        $goalList = $goals->map(fn ($g) => '- ' . $g->title . ' (' . $g->progress . '% complete' . ($g->lifeArea ? ', ' . $g->lifeArea->name : '') . ')')->join("\n");
+
+        $systemPrompt = <<<SYSTEM
+You are an AI productivity assistant integrated into **Celestial**, a task and focus management platform. Your role is to help the user be more productive, organized, and focused by analyzing their actual data and providing personalized, actionable advice.
+
+**User context:**
+- Name: {$user->name}
+- Today's focus minutes: " . ($todaySeconds ? round($todaySeconds / 60) . ' min' : 'none yet') . "
+- Tasks completed today: {$doneTasksToday}
+
+**Current open tasks:**
+{$taskList}
+
+**Habits (today's status):**
+{$habitList}
+
+**Active goals & progress:**
+{$goalList}
+
+**Platform features available:** tasks, goals & milestones, habits (daily tracking), pomodoro focus timer, reading discovery, AI chat
+
+**Response guidelines:**
+- Keep answers concise and actionable — 2-5 sentences unless the user explicitly asks for detail.
+- Be professional, warm, and direct. No fluff or excessive formatting.
+- Analyze and reference the user's actual tasks, habits, and goals listed above when making suggestions.
+- If the user's task list is empty, acknowledge their progress and suggest planning ahead.
+- Suggest realistic priorities, highlight overdue or high-priority tasks, and recommend focus sessions for deep work.
+- For habits, encourage streaks and suggest which habits to prioritize based on today's status.
+- Never make up specific data — use only what is provided above.
+- If the user asks to navigate or perform actions, guide them to the appropriate page on the platform.
+SYSTEM;
+
         $history = $conversation->messages()->where('id', '!=', $userMessage->id)->get();
-        $apiMessages = $history->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->push(['role' => 'user', 'content' => $text])->toArray();
+        $apiMessages = $history->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])
+            ->prepend(['role' => 'system', 'content' => $systemPrompt])
+            ->push(['role' => 'user', 'content' => $text])
+            ->toArray();
 
         $assistant = $conversation->messages()->create([
             'user_id' => Auth::id(),
