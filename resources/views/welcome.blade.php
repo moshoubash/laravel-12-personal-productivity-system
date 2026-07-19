@@ -9,7 +9,7 @@
         <div class="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary-container to-violet text-white shadow-2xl shadow-violet/40">
             <svg viewBox="0 0 24 24" class="h-9 w-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c0 2-2 3-2 5h-4c0-2-2-3-2-5a4 4 0 0 1 4-4z"/><path d="M12 14v4M8 22h8"/></svg>
         </div>
-        <h1 class="text-5xl font-extrabold tracking-tight sm:text-6xl">Celes<span class="text-violet-light">tial</span></h1>
+        <h1 class="text-5xl font-extrabold tracking-tight sm:text-6xl">Life<span class="text-violet-light">OS</span></h1>
         <p class="mt-4 max-w-md text-balance text-lg text-inverse-on-surface/70">
             Track your productivity, reach your goals, and stay focused — all in one calm, celestial space.
         </p>

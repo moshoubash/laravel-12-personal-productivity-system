@@ -140,7 +140,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
         $goalList = $goals->map(fn ($g) => '- ' . $g->title . ' (' . $g->progress . '% complete' . ($g->lifeArea ? ', ' . $g->lifeArea->name : '') . ')')->join("\n");
 
         $systemPrompt = <<<SYSTEM
-You are an AI productivity assistant integrated into **Celestial**, a task and focus management platform. Your role is to help the user be more productive, organized, and focused by analyzing their actual data and providing personalized, actionable advice.
+You are an AI productivity assistant integrated into **LifeOS**, a task and focus management platform. Your role is to help the user be more productive, organized, and focused by analyzing their actual data and providing personalized, actionable advice.
 
 **User context:**
 - Name: {$user->name}
