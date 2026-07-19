@@ -1,59 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LifeOS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A personal operating system for your life — track tasks, habits, goals, focus sessions, reading, and AI-powered discovery. Built with Laravel, Livewire Volt, Alpine.js, and Tailwind CSS.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Today** — Daily task management with drag-and-drop reordering, habit tracking, and weekly goal progress
+- **Life** — Long-term goals with milestones, habit builder with emoji icon picker, view by area
+- **Focus** — Pomodoro timer with customizable sessions, session sequences, ambient sounds (33+), dynamic backgrounds (Unsplash/gradients), fullscreen distraction-free mode
+- **Discovery & Growth** — Daily AI-curated recommendations (articles & books from Dev.to, Open Library, Wikipedia), search/filter, reading list with progress tracking and status management
+- **AI Chat** — Chat interface powered by OpenRouter (supports GPT-4o, Claude, Gemini, Llama, and more), streaming responses, shareable conversations
+- **Settings** — Encrypted API key management, model selection
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 12, Livewire v3, Volt |
+| Frontend | Alpine.js, Tailwind CSS v4 |
+| Database | MySQL / MariaDB |
+| Assets | Vite |
+| Audio | HTML5 Audio API (global Alpine store) |
+| APIs | OpenRouter, Dev.to, Open Library, Wikipedia |
 
-## Learning Laravel
+## Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+git clone <repo>
+cd the-learners
+cp .env.example .env
+composer install
+npm install
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+npm run build
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Scheduling
 
-## Laravel Sponsors
+Daily recommendation refresh runs at 6 AM:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan schedule:run
+```
 
-### Premium Partners
+For production, add this to your crontab:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```
+* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+```
 
-## Contributing
+## Commands
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Fetch fresh recommendations for all users
+php artisan discovery:refresh
 
-## Code of Conduct
+# Fetch for a specific user
+php artisan discovery:refresh --user=1
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Seed sample data
+php artisan db:seed
+```
 
-## Security Vulnerabilities
+## Design System
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Violet** (`#7c3aed`) — primary action color
+- **Teal** (`#14b8a6`) — success / secondary
+- **Amber** (`#f59e0b`) — warning / to-read
+- **Midnight** (`#0a0a1a`–`#353a6e`) — dark surface scale
+- **Cream** (`#faf9f6`) — light background
+- Dark mode by default, togglable via Alpine + `localStorage`
+
+UI components: `card`, `btn-primary`, `btn-ghost`, `btn-soft`, `input`, `chip`, `nav-pill` — all defined as Tailwind v4 utilities in `resources/css/app.css`.
+
+## Project Structure
+
+```
+app/
+├── Console/Commands/     # Artisan commands
+├── Models/               # Eloquent models
+├── Services/             # OpenRouterService, RecommendationService
+└── ...
+
+resources/
+├── css/app.css           # Tailwind v4 theme & utilities
+├── js/app.js             # Alpine directives, SortableJS
+└── views/
+    ├── layouts/          # app.blade.php, guest.blade.php
+    ├── components/       # app-shell, modal, buttons, etc.
+    └── livewire/         # Volt components (home, life, focus, chat, discovery, settings, profile)
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT

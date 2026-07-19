@@ -343,7 +343,17 @@ SYSTEM;
 
                 <!-- Live streaming target -->
                 @if ($isStreaming)
-                    <div class="flex justify-start">
+                    <div class="flex justify-start" wire:key="streaming-{{ $conversationId }}"
+                         x-data="{ thinking: true }"
+                         x-init="$nextTick(() => {
+                             const target = $el.querySelector('.stream-content');
+                             if (!target) return;
+                             const obs = new MutationObserver(() => {
+                                 if (target.textContent.length > 10) { thinking = false; obs.disconnect(); }
+                             });
+                             obs.observe(target, { childList: true, characterData: true, subtree: true });
+                             setTimeout(() => { thinking = false; obs.disconnect(); }, 15000);
+                         })">
                         <div class="flex max-w-[80%] gap-3">
                             <div class="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-container to-violet text-white">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 2-2 3-2 5h-4c0-2-2-3-2-5a4 4 0 0 1 4-4z"/><path d="M12 14v4M8 22h8"/></svg>
@@ -351,9 +361,19 @@ SYSTEM;
                             <div>
                                 <div class="rounded-2xl bg-surface-container-low px-4 py-3 dark:bg-midnight-800">
                                     <div wire:stream="streamed">
-                                        <p class="whitespace-pre-wrap text-sm leading-relaxed" dir="auto" wire:ignore></p>
+                                        <p class="stream-content whitespace-pre-wrap text-sm leading-relaxed" dir="auto" wire:ignore></p>
                                     </div>
-                                    <span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse-soft bg-violet align-middle"></span>
+                                    <!-- Thinking dots (until first content arrives) -->
+                                    <div x-show="thinking" class="flex items-center gap-1.5 py-1">
+                                        <span class="text-sm font-medium text-on-surface-variant/60 dark:text-inverse-on-surface/50">Thinking</span>
+                                        <span class="flex items-center gap-1">
+                                            <span class="h-2 w-2 animate-bounce rounded-full bg-violet" style="animation-delay: 0ms"></span>
+                                            <span class="h-2 w-2 animate-bounce rounded-full bg-violet" style="animation-delay: 150ms"></span>
+                                            <span class="h-2 w-2 animate-bounce rounded-full bg-violet" style="animation-delay: 300ms"></span>
+                                        </span>
+                                    </div>
+                                    <!-- Streaming cursor (once content arrives) -->
+                                    <span x-show="!thinking" x-cloak class="ml-0.5 inline-block h-4 w-1.5 animate-pulse-soft bg-violet align-middle"></span>
                                 </div>
                             </div>
                         </div>
