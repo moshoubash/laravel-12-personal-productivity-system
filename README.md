@@ -2,6 +2,8 @@
 
 A personal operating system for your life — track tasks, habits, goals, focus sessions, reading, and AI-powered discovery. Built with Laravel, Livewire Volt, Alpine.js, and Tailwind CSS.
 
+[![1784709124495](public/images/lifeos.png)]()
+
 ## Features
 
 - **Today** — Daily task management with drag-and-drop reordering, habit tracking, and weekly goal progress
@@ -13,14 +15,14 @@ A personal operating system for your life — track tasks, habits, goals, focus 
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Backend | Laravel 12, Livewire v3, Volt |
-| Frontend | Alpine.js, Tailwind CSS v4 |
-| Database | MySQL / MariaDB |
-| Assets | Vite |
-| Audio | HTML5 Audio API (global Alpine store) |
-| APIs | OpenRouter, Dev.to, Open Library, Wikipedia |
+| Layer    | Technology                                  |
+| -------- | ------------------------------------------- |
+| Backend  | Laravel 12, Livewire v3, Volt               |
+| Frontend | Alpine.js, Tailwind CSS v4                  |
+| Database | MySQL / MariaDB                             |
+| Assets   | Vite                                        |
+| Audio    | HTML5 Audio API (global Alpine store)       |
+| APIs     | OpenRouter, Dev.to, Open Library, Wikipedia |
 
 ## Setup
 
