@@ -77,7 +77,28 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     }
 }; ?>
 
-<div x-data="pomodoro()" x-init="init()" wire:ignore.self>
+<div x-data="pomodoro()" x-init="init()" wire:ignore.self
+     class="relative min-h-[calc(100vh-6rem)] -mx-4 -mt-4 p-4 sm:p-6 transition-all duration-700 rounded-3xl overflow-hidden"
+     :class="bgKey !== 'none' ? 'shadow-2xl ring-1 ring-black/5 dark:ring-white/10' : ''">
+
+    <!-- Dynamic Background Base Layer -->
+    <div class="absolute inset-0 transition-all duration-700 ease-in-out pointer-events-none"
+         :class="bgKey !== 'none' && bg(bgKey).type === 'image' ? 'bg-kenburns' : ''"
+         :style="bg(bgKey).type === 'image' ? { backgroundImage: 'url(' + bg(bgKey).url + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : bg(bgKey).type === 'gradient' ? { background: bg(bgKey).url } : {}">
+    </div>
+
+    <!-- Dynamic Animated Overlay Layers -->
+    <div class="absolute inset-0 bg-gradient-animated opacity-70 pointer-events-none transition-opacity duration-500" x-show="bgKey === 'gradient'"></div>
+    <div class="absolute inset-0 rain-animation pointer-events-none opacity-40 transition-opacity duration-500" x-show="bgKey === 'rain'"></div>
+    <div class="absolute inset-0 stars-animation pointer-events-none opacity-60 transition-opacity duration-500" x-show="bgKey === 'night'"></div>
+    <div class="absolute inset-0 aurora-animation pointer-events-none opacity-50 transition-opacity duration-500" x-show="bgKey === 'aurora'"></div>
+    <div class="absolute inset-0 fireplace-animation pointer-events-none opacity-40 transition-opacity duration-500" x-show="bgKey === 'fireplace'"></div>
+
+    <!-- Readability Overlay when background active -->
+    <div class="absolute inset-0 bg-cream/75 dark:bg-midnight-950/80 backdrop-blur-[3px] pointer-events-none transition-all duration-500"
+         x-show="bgKey !== 'none'"></div>
+
+    <div class="relative z-10">
     <header class="mb-5 flex items-center justify-between">
         <div>
             <h1 class="text-3xl font-extrabold tracking-tight">Focus</h1>
@@ -91,22 +112,22 @@ new #[Layout('components.layouts.app-shell')] class extends Component
 
     <!-- Stats -->
     <div class="mb-5 grid grid-cols-3 gap-3">
-        <div class="card p-4 text-center">
+        <div class="card p-4 text-center backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
             <p class="text-2xl font-extrabold text-violet">{{ $stats['minutes'] }}<span class="text-base font-medium">m</span></p>
             <p class="text-xs text-midnight-900/50 dark:text-cream/50">Focused today</p>
         </div>
-        <div class="card p-4 text-center">
+        <div class="card p-4 text-center backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
             <p class="text-2xl font-extrabold text-teal">{{ $stats['sessions'] }}</p>
             <p class="text-xs text-midnight-900/50 dark:text-cream/50">Sessions</p>
         </div>
-        <div class="card p-4 text-center">
+        <div class="card p-4 text-center backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
             <p class="text-2xl font-extrabold text-amber">🔥</p>
             <p class="text-xs text-midnight-900/50 dark:text-cream/50">Streak</p>
         </div>
     </div>
 
     <!-- Week chart -->
-    <div class="card mb-5 p-4">
+    <div class="card mb-5 p-4 backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">This week (minutes)</h2>
         <div class="flex items-end justify-between gap-1" style="height: 80px;">
             @foreach ($stats['week'] as $d)
@@ -119,7 +140,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     </div>
 
     <!-- Timer card -->
-    <div class="card mb-5 overflow-hidden p-6 text-center">
+    <div class="card mb-5 overflow-hidden p-6 text-center backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <div class="mb-4 inline-flex rounded-full bg-black/5 p-1 dark:bg-white/5" x-show="!fullscreen">
             <template x-for="mode in ['focus','short','long']" :key="mode">
                 <button @click="setMode(mode)" class="rounded-full px-4 py-2 text-sm font-semibold capitalize transition"
@@ -193,7 +214,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     </div>
 
     <!-- Session sequence -->
-    <div class="card mb-5 p-4">
+    <div class="card mb-5 p-4 backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <div class="mb-3 flex items-center justify-between">
             <h2 class="text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Session sequence</h2>
             <label class="relative inline-flex cursor-pointer items-center">
@@ -249,7 +270,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     </div>
 
     <!-- Ambient sounds + distraction free -->
-    <div class="card mb-5 p-4">
+    <div class="card mb-5 p-4 backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Ambient sound</h2>
         <div class="grid grid-cols-3 gap-2">
             <template x-for="s in (showAll ? sounds : sounds.slice(0, 3))" :key="s.id">
@@ -270,24 +291,24 @@ new #[Layout('components.layouts.app-shell')] class extends Component
     </div>
 
     <!-- Dynamic backgrounds -->
-    <div class="card mb-5 p-4">
+    <div class="card mb-5 p-4 backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">Dynamic background</h2>
-        <div class="grid grid-cols-3 gap-2">
-            <template x-for="b in (showAllBgs ? bgOptions : bgOptions.slice(0, 3))" :key="b.id">
-                <button @click="setBg(b.id)" class="flex flex-col items-center gap-1 rounded-xl p-3 transition"
-                        :class="bgKey === b.id ? 'bg-violet/15 text-violet' : 'bg-black/5 text-midnight-900/50 dark:bg-white/5 dark:text-cream/50'">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <template x-for="b in (showAllBgs ? bgOptions : bgOptions.slice(0, 6))" :key="b.id">
+                <button @click="setBg(b.id)" class="flex flex-col items-center justify-center gap-1 rounded-xl p-3 transition border"
+                        :class="bgKey === b.id ? 'bg-violet/15 border-violet/50 text-violet dark:text-violet-light font-bold shadow-sm ring-1 ring-violet/30' : 'bg-black/5 border-transparent text-midnight-900/60 dark:bg-white/5 dark:text-cream/60 hover:bg-black/10 dark:hover:bg-white/10'">
                     <span class="text-2xl" x-text="b.icon"></span>
-                    <span class="text-xs font-semibold" x-text="b.label"></span>
+                    <span class="text-xs font-semibold text-center" x-text="b.label"></span>
                 </button>
             </template>
         </div>
-        <button x-show="bgOptions.length > 3" @click="showAllBgs = !showAllBgs" class="btn-soft mt-2 w-full text-sm">
-            <span x-text="showAllBgs ? 'Show less' : 'Show all (' + (bgOptions.length - 3) + ' more)'"></span>
+        <button x-show="bgOptions.length > 6" @click="showAllBgs = !showAllBgs" class="btn-soft mt-3 w-full text-sm">
+            <span x-text="showAllBgs ? 'Show less' : 'Show all (' + (bgOptions.length - 6) + ' more backgrounds)'"></span>
         </button>
     </div>
 
     <!-- End of day review -->
-    <div class="card p-4">
+    <div class="card p-4 backdrop-blur-md bg-white/80 dark:bg-midnight-900/80">
         <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-midnight-900/50 dark:text-cream/50">End-of-day review</h2>
         @if ($stats['minutes'] > 0 || $stats['sessions'] > 0)
             <p class="text-midnight-900/70 dark:text-cream/70">You focused <span class="font-bold text-violet">{{ $stats['minutes'] }} min</span> across <span class="font-bold text-teal">{{ $stats['sessions'] }}</span> session(s) today. Nice work. 🌙</p>
@@ -295,14 +316,27 @@ new #[Layout('components.layouts.app-shell')] class extends Component
             <p class="text-midnight-900/50 dark:text-cream/50">Complete a focus session to see your daily review here.</p>
         @endif
     </div>
+    </div> <!-- End inner content container -->
 
     <!-- Fullscreen focus mode -->
     <template x-teleport="body">
         <div x-show="fullscreen" x-cloak
-             class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-cream"
-             :style="bg(bgKey).type === 'image' ? { backgroundImage: 'url(' + bg(bgKey).url + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : bg(bgKey).type === 'gradient' ? { background: bg(bgKey).url } : { background: '#0a0a1a' }">
-            <div class="absolute inset-0 bg-midnight-950/60" x-show="bg(bgKey).type !== 'none'"></div>
-            <div class="relative z-10 flex flex-col items-center">
+             class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-cream transition-all duration-700 overflow-hidden">
+            <!-- Fullscreen Dynamic Background Base Layer -->
+            <div class="absolute inset-0 transition-all duration-700 ease-in-out"
+                 :class="bgKey !== 'none' && bg(bgKey).type === 'image' ? 'bg-kenburns' : ''"
+                 :style="bg(bgKey).type === 'image' ? { backgroundImage: 'url(' + bg(bgKey).url + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : bg(bgKey).type === 'gradient' ? { background: bg(bgKey).url } : { background: '#0a0a1a' }">
+            </div>
+
+            <!-- Fullscreen Dynamic Animated Layers -->
+            <div class="absolute inset-0 bg-gradient-animated opacity-70 pointer-events-none transition-opacity duration-500" x-show="bgKey === 'gradient'"></div>
+            <div class="absolute inset-0 rain-animation pointer-events-none opacity-40 transition-opacity duration-500" x-show="bgKey === 'rain'"></div>
+            <div class="absolute inset-0 stars-animation pointer-events-none opacity-60 transition-opacity duration-500" x-show="bgKey === 'night'"></div>
+            <div class="absolute inset-0 aurora-animation pointer-events-none opacity-50 transition-opacity duration-500" x-show="bgKey === 'aurora'"></div>
+            <div class="absolute inset-0 fireplace-animation pointer-events-none opacity-40 transition-opacity duration-500" x-show="bgKey === 'fireplace'"></div>
+
+            <div class="absolute inset-0 bg-midnight-950/60 transition-all duration-500" x-show="bg(bgKey).type !== 'none'"></div>
+            <div class="relative z-10 flex flex-col items-center w-full max-w-2xl">
                 <button @click="closeFullscreen()" class="self-end grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Exit focus mode">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
@@ -347,14 +381,16 @@ new #[Layout('components.layouts.app-shell')] class extends Component
                     </template>
                 </div>
 
-                <div class="mt-6 max-w-md" x-show="!focusOnly">
-                    <p class="mb-2 text-center text-xs font-medium uppercase tracking-wide text-cream/40">Background</p>
-                    <div class="flex flex-wrap justify-center gap-2">
-                        <template x-for="b in bgOptions.slice(0, 6)" :key="b.id">
+                <div class="mt-6 w-full max-w-lg" x-show="!focusOnly">
+                    <p class="mb-2 text-center text-xs font-medium uppercase tracking-wide text-cream/60">Dynamic Background</p>
+                    <div class="flex flex-wrap justify-center gap-2 max-h-32 overflow-y-auto p-1 no-scrollbar">
+                        <template x-for="b in bgOptions" :key="b.id">
                             <button @click="setBg(b.id)" :title="b.label"
-                                    class="grid h-9 w-9 place-items-center rounded-full text-sm transition"
-                                    :class="bgKey === b.id ? 'bg-violet/40 ring-2 ring-violet' : 'bg-white/10 hover:bg-white/20'"
-                                    x-text="b.icon"></button>
+                                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition"
+                                    :class="bgKey === b.id ? 'bg-violet text-white ring-2 ring-violet-light shadow-lg' : 'bg-white/10 hover:bg-white/20 text-cream/90'">
+                                <span x-text="b.icon"></span>
+                                <span x-text="b.label"></span>
+                            </button>
                         </template>
                     </div>
                 </div>

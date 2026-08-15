@@ -269,11 +269,75 @@
     animation: pop-in 0.25s ease-out both;
 }
 
-@keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+/* Dynamic Background Animations */
+@keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
-.animate-pulse-soft {
-    animation: pulse-soft 2s ease-in-out infinite;
+.bg-gradient-animated {
+    background: linear-gradient(-45deg, #0a1628, #1e1b4b, #2e1065, #0c2a4a, #064e3b);
+    background-size: 400% 400%;
+    animation: gradient-shift 15s ease infinite;
 }
+
+@keyframes rain-fall {
+    0% { background-position: 0 0; }
+    100% { background-position: 20px 500px; }
+}
+
+.rain-animation {
+    background-image: repeating-linear-gradient(170deg, rgba(255, 255, 255, 0.12) 0px, rgba(255, 255, 255, 0.12) 2px, transparent 2px, transparent 40px);
+    animation: rain-fall 1.2s linear infinite;
+}
+
+@keyframes star-twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.98); }
+    50% { opacity: 0.95; transform: scale(1.02); }
+}
+
+.stars-animation {
+    background-image: radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                      radial-gradient(2px 2px at 50px 80px, #ffffff, rgba(0,0,0,0)),
+                      radial-gradient(1px 1px at 110px 40px, #ffffff, rgba(0,0,0,0)),
+                      radial-gradient(2px 2px at 170px 130px, #e2e8f0, rgba(0,0,0,0)),
+                      radial-gradient(2px 2px at 240px 90px, #93c5fd, rgba(0,0,0,0));
+    background-repeat: repeat;
+    background-size: 260px 260px;
+    animation: star-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes aurora-wave {
+    0% { opacity: 0.3; transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
+    50% { opacity: 0.75; transform: translateY(-8px) scale(1.03); filter: hue-rotate(35deg); }
+    100% { opacity: 0.3; transform: translateY(0) scale(1); filter: hue-rotate(0deg); }
+}
+
+.aurora-animation {
+    background: radial-gradient(ellipse at 50% 25%, rgba(20, 184, 166, 0.45), rgba(49, 130, 206, 0.35) 50%, transparent 80%);
+    animation: aurora-wave 8s ease-in-out infinite;
+}
+
+@keyframes fire-flicker {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    25% { opacity: 0.6; transform: scale(1.03); }
+    50% { opacity: 0.35; transform: scale(0.98); }
+    75% { opacity: 0.65; transform: scale(1.04); }
+}
+
+.fireplace-animation {
+    background: radial-gradient(circle at 50% 75%, rgba(245, 158, 11, 0.45), rgba(225, 29, 72, 0.3) 50%, transparent 80%);
+    animation: fire-flicker 2.5s ease-in-out infinite;
+}
+
+@keyframes kenburns {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.bg-kenburns {
+    animation: kenburns 35s ease-in-out infinite;
+}
+
