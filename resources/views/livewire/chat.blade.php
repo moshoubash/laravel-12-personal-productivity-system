@@ -140,7 +140,7 @@ new #[Layout('components.layouts.app-shell')] class extends Component
         $todayFocus = $todaySeconds ? round($todaySeconds / 60) . ' min' : 'none yet';
 
         $systemPrompt = <<<SYSTEM
-You are an AI productivity assistant integrated into **LifeOS**, a task and focus management platform. Your role is to help the user be more productive, organized, and focused by analyzing their actual data and providing personalized, actionable advice.
+You are an AI productivity assistant integrated into **Celestial**, a task and focus management platform. Your role is to help the user be more productive, organized, and focused by analyzing their actual data and providing personalized, actionable advice.
 
 **User context:**
 - Name: {$user->name}
@@ -259,7 +259,7 @@ SYSTEM;
                 <h1 class="truncate text-xl sm:text-2xl font-extrabold tracking-tight text-primary-container dark:text-inverse-on-surface">
                     {{ $activeConversation?->title ?? 'AI Chat' }}
                 </h1>
-                <p class="text-xs text-on-surface-variant/60 dark:text-inverse-on-surface/50">LifeOS Assistant · Context-aware</p>
+                <p class="text-xs text-on-surface-variant/60 dark:text-inverse-on-surface/50">Celestial Assistant · Context-aware</p>
             </div>
         </div>
 
@@ -500,7 +500,7 @@ SYSTEM;
                         <textarea id="chat-input"
                                   wire:model="prompt"
                                   rows="1"
-                                  placeholder="Message LifeOS AI…"
+                                  placeholder="Message Celestial AI…"
                                   class="max-h-36 w-full resize-none bg-transparent px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none dark:text-inverse-on-surface dark:placeholder:text-inverse-on-surface/35"
                                   x-on:keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); $wire.send(null, '{{ $model }}'); }"
                                   x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 144) + 'px'"></textarea>
