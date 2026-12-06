@@ -16,7 +16,7 @@ class RecommendationService
         'mindfulness', 'economics', 'politics', 'relationships',
     ];
 
-    private const API_SOURCES = ['devto', 'openlibrary', 'wikipedia'];
+    private const API_SOURCES = ['devto', 'openlibrary', 'wikipedia', 'hackernews'];
 
     public function fresh(): array
     {
@@ -29,12 +29,59 @@ class RecommendationService
                 'devto' => $this->fromDevto($topic),
                 'openlibrary' => $this->fromOpenLibrary($topic),
                 'wikipedia' => $this->fromWikipedia($topic),
+                'hackernews' => $this->fromHackerNews($topic),
                 default => $this->fromDevto($topic),
             };
             if ($result) $items[] = $result;
         }
 
         return $items;
+    }
+
+    public function frontPageHackerNews(int $limit = 12, bool $forceRefresh = false): array
+    {
+        $cacheKey = 'hn_front_page_' . $limit;
+        if ($forceRefresh) {
+            cache()->forget($cacheKey);
+        }
+
+        return cache()->remember($cacheKey, now()->addMinutes(30), function () use ($limit) {
+            try {
+                $response = Http::timeout(8)->get('https://hn.algolia.com/api/v1/search', [
+                    'tags' => 'front_page',
+                    'hitsPerPage' => $limit,
+                ]);
+
+                if (!$response->successful()) {
+                    return [];
+                }
+
+                $hits = $response->json('hits') ?? [];
+
+                return collect($hits)
+                    ->filter(fn ($hit) => !empty($hit['title']))
+                    ->map(function ($hit) {
+                        $id = $hit['objectID'] ?? '';
+                        $hnUrl = $id ? "https://news.ycombinator.com/item?id={$id}" : '';
+                        $url = !empty($hit['url']) ? $hit['url'] : $hnUrl;
+
+                        return [
+                            'id' => $id,
+                            'title' => $hit['title'],
+                            'url' => $url,
+                            'hn_url' => $hnUrl,
+                            'author' => $hit['author'] ?? 'hn',
+                            'points' => (int) ($hit['points'] ?? 0),
+                            'comments' => (int) ($hit['num_comments'] ?? 0),
+                        ];
+                    })
+                    ->values()
+                    ->all();
+            } catch (\Exception $e) {
+                Log::warning('Hacker News front page fetch failed', ['error' => $e->getMessage()]);
+                return [];
+            }
+        });
     }
 
     public function refresh(): int
@@ -231,6 +278,47 @@ class RecommendationService
             ];
         } catch (\Exception $e) {
             Log::warning('Wikipedia fetch failed', ['topic' => $topic, 'error' => $e->getMessage()]);
+            return $this->fallbackTopic($topic, 'article');
+        }
+    }
+
+    private function fromHackerNews(string $topic): ?array
+    {
+        try {
+            $response = Http::timeout(8)->get('https://hn.algolia.com/api/v1/search', [
+                'query' => $topic,
+                'tags' => 'story',
+                'hitsPerPage' => 10,
+            ]);
+            if (!$response->successful()) {
+                return $this->fallbackTopic($topic, 'article');
+            }
+
+            $hits = collect($response->json('hits') ?? [])
+                ->filter(fn ($h) => !empty($h['title']))
+                ->values();
+
+            if ($hits->isEmpty()) {
+                return $this->fallbackTopic($topic, 'article');
+            }
+
+            $hit = $hits->random();
+            $id = $hit['objectID'] ?? '';
+            $hnUrl = $id ? "https://news.ycombinator.com/item?id={$id}" : '';
+            $url = !empty($hit['url']) ? $hit['url'] : $hnUrl;
+            $points = (int) ($hit['points'] ?? 0);
+            $comments = (int) ($hit['num_comments'] ?? 0);
+
+            return [
+                'title' => $hit['title'],
+                'summary' => "Hacker News story ({$points} points, {$comments} comments) on {$topic}.",
+                'url' => $url,
+                'author' => $hit['author'] ?? 'HN',
+                'type' => 'article',
+                'tags' => [$topic, 'hackernews'],
+            ];
+        } catch (\Exception $e) {
+            Log::warning('Hacker News fetch failed', ['topic' => $topic, 'error' => $e->getMessage()]);
             return $this->fallbackTopic($topic, 'article');
         }
     }
